@@ -29,6 +29,33 @@ Stacken kör webbgränssnittet och Nginx, inte Supabase-servern. Den befintliga 
 
 När webbplatsens riktiga HTTPS-domän är vald bör den godkännas i Supabase Auth URL-konfigurationen om autentiseringsflöden använder omdirigeringar. Verifiera admininloggning och kalender innan lansering. Inga riktiga bokningsförfrågningar behövs för att kontrollera startsidan.
 
+### Admininloggning
+
+Besök `/admin` (du omdirigeras till `/admin/login` om du inte är inloggad). Det finns inget förinställt lösenord i repot. Inloggningen kräver en Supabase Auth-användare med rollen `admin`.
+
+1. Öppna Supabase-projektet som stacken faktiskt använder. Standardprojektet är `rksgpfnerkatispuralc`. Du behöver ägar-/administratörsåtkomst i Supabase.
+2. Gå till Authentication → Users och skapa ett konto med en e-postadress du kontrollerar och ett starkt, unikt lösenord, eller använd ett befintligt konto. Bekräfta e-postadressen.
+3. Kopiera användarens UUID från Users och kör följande i projektets SQL Editor, med det faktiska UUID:t i stället för platshållaren. Det förutsätter att projektets Supabase-migrationer finns installerade.
+
+```sql
+insert into public.user_roles (user_id, role)
+values ('ERSÄTT_MED_ANVÄNDARENS_UUID', 'admin')
+on conflict (user_id, role) do nothing;
+```
+
+4. Logga in med e-post och lösenord. Logga ut och in igen om rollen tilldelades medan du redan var inloggad.
+
+Behåll RLS och rollkontrollerna. Lägg aldrig lösenord eller en service_role-nyckel i GitHub, Portainer-byggvariabler eller Vite-koden. Admin kan hantera Supabase-tabellerna men ändringar av stugbeskrivningar och webbtexter syns inte automatiskt i den statiska publika katalogen i denna version.
+
+### Felsök 403 på bilder och planritningar
+
+Dockerbygget sätter kataloger i den publika dokumentroten till 755 och filer till 644, så att Nginx arbetande processer kan läsa dem. Efter en Git-ombyggnad bör följande ge HTTP 200:
+
+- `/originalbilder/algen-1.jpg`
+- `/planritningar/algen.pdf`
+
+Båda testas också av stackens healthcheck. Om de fortfarande ger fel, kontrollera Nginx-loggarna i Portainer (t.ex. Permission denied eller File not found). Dockerbygget ändrar endast filerna under `/usr/share/nginx/html` i containern.
+
 ## 4. Domän senare
 
 Börja på LAN. För en publik domän kan en befintlig reverse proxy (exempelvis Nginx Proxy Manager) vidarebefordra till serverns IP och port 30880, med giltigt HTTPS-certifikat. Exponera inte Portainer eller administrativa nätverksgränssnitt mot internet. Kontrollera också [UPPDATERING.md](UPPDATERING.md) inför lansering.

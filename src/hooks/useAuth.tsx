@@ -15,42 +15,61 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [session, setSession] = useState<Session | null>(null);
-  const [user, setUser] = useState<User | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [loading, setLoading] = useState(true);
-
-  const checkAdminRole = async (userId: string) => {
-    const { data } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId)
-      .eq("role", "admin")
-      .maybeSingle();
-    setIsAdmin(!!data);
-  };
+  const [role, setRole] = useState<{ userId: string; isAdmin: boolean } | null>(null);
+  const [initializing, setInitializing] = useState(true);
+  const user = session?.user ?? null;
+  // Never reuse another user's role, and keep the route loading until the
+  // current session's role has been resolved.
+  const loading = initializing || (!!user && role?.userId !== user.id);
+  const isAdmin = !!user && role?.userId === user.id && role.isAdmin;
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        checkAdminRole(session.user.id);
-      }
-      setLoading(false);
+    let active = true;
+    let currentUserId: string | null | undefined;
+    let timer: ReturnType<typeof setTimeout>;
+    let version = 0;
+
+    // INITIAL_SESSION supplies the restored session; no parallel getSession
+    // request is needed. Defer Supabase queries outside this auth callback.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (!active) return;
+      const nextUserId = nextSession?.user.id ?? null;
+      setSession(nextSession);
+      setInitializing(false);
+
+      // Token refreshes and repeated SIGNED_IN events for the same user should
+      // not unmount the admin pages and erase unsaved form input.
+      if (currentUserId === nextUserId) return;
+      currentUserId = nextUserId;
+      clearTimeout(timer);
+      const request = ++version;
+      setRole(null);
+      if (!nextUserId) return;
+
+      timer = setTimeout(async () => {
+        let allowed = false;
+        try {
+          const { data, error } = await supabase
+            .from("user_roles")
+            .select("role")
+            .eq("user_id", nextUserId)
+            .eq("role", "admin")
+            .maybeSingle();
+          allowed = !error && data?.role === "admin";
+        } catch {
+          // Unavailable database or failed role check: deny access.
+        }
+        if (active && request === version) {
+          setRole({ userId: nextUserId, isAdmin: allowed });
+        }
+      }, 0);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        checkAdminRole(session.user.id);
-      } else {
-        setIsAdmin(false);
-      }
-      setLoading(false);
-    });
-
-    return () => subscription.unsubscribe();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      subscription.unsubscribe();
+    };
   }, []);
 
   const signIn = async (email: string, password: string) => {

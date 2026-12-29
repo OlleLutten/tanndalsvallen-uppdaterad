@@ -12,7 +12,7 @@ services:
     ports:
       - "${WEB_PORT:-30880}:80"
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/healthz >/dev/null || exit 1"]
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1/healthz && wget -qO /dev/null http://127.0.0.1/originalbilder/algen-1.jpg && wget -qO /dev/null http://127.0.0.1/planritningar/algen.pdf || exit 1"]
       interval: 30s
       timeout: 5s
       retries: 3
