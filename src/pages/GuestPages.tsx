@@ -1,0 +1,110 @@
+import { Link } from "react-router-dom";
+import { Bed, Users, Bus, Tent, Zap, ShowerHead, Utensils, MapPin, CloudSun, Car, Phone } from "lucide-react";
+import { PageHeader, PageBody, CallCard, ExternalLink, InternalLink } from "@/components/PageContent";
+import { contact, usefulLinks } from "@/data/site";
+import { cabins, photo } from "@/data/cabins";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import DirectionsSection from "@/components/DirectionsSection";
+
+export const About = () => <div className="pt-20">
+  <PageHeader title="Om Tänndalsvallen" intro="En personlig stugby i Tänndalen, där fjällen finns alldeles utanför dörren." image={photo("sommar", 2)} imageAlt="Vy mot Hamrafjället"/>
+  <PageBody>
+    <div className="grid md:grid-cols-[1.4fr_1fr] gap-10 max-w-5xl mx-auto">
+      <div className="space-y-5 leading-relaxed text-muted-foreground">
+        <h2 className="font-heading text-3xl font-semibold text-foreground">Hit återvänder generationer</h2>
+        <p>Hos oss kan du bo året runt i en lugn, familjevänlig miljö i västra Härjedalen. Våra gäster har nära till skidåkning, vandring, fiske och fjällens natur, men kan lika gärna välja att ta dagen som den kommer.</p>
+        <p>Gunilla berättar om familjer som återvänt år efter år sedan 1950- och 1960-talen. Barn och barnbarn har vuxit upp här och kommit tillbaka med sina egna familjer. Det är den gemenskapen som präglar Tänndalsvallen.</p>
+        <p>Här finns stugor och lägenheter i flera storlekar. Barn är välkomna och grillhuset är en naturlig samlingsplats. Även fyrbenta familjemedlemmar får följa med.</p>
+        <p className="font-heading italic text-primary text-lg">Varmt välkommen till oss – Gunilla</p>
+        <InternalLink to="/stugor">Hitta ditt boende</InternalLink>
+      </div>
+      <img src={photo("grillhus")} alt="Lekplatsen och grillhuset på Tänndalsvallen" className="w-full rounded-2xl object-cover self-start"/>
+    </div>
+    <div className="max-w-5xl mx-auto mt-12"><CallCard/></div>
+  </PageBody>
+</div>;
+
+export const Groups = () => <div className="pt-20">
+  <PageHeader title="Gruppboende" intro="Res tillsammans till Tänndalsvallen – för familjeträffen, föreningen, träningslägret eller klubbresan." image={photo("rodfjallet")} imageAlt="Rödfjällets lägenhetshus vintertid"/>
+  <PageBody>
+    <div className="grid md:grid-cols-3 gap-5 mb-10">
+      {[{icon:Users,title:"Upp till 31 gäster",text:"Rödfjället kan passa större sällskap."},{icon:Bed,title:"Sex lägenheter",text:"Fyra till sex bäddar per lägenhet, kombinationer med åtta eller tolv bäddar."},{icon:Bus,title:"Bussparkering",text:"För grupper som reser hit med buss finns parkeringsmöjlighet vid anläggningen."}].map(x=><div key={x.title} className="bg-card border rounded-xl p-6"><x.icon className="h-6 w-6 text-accent mb-4"/><h2 className="font-heading text-xl font-semibold">{x.title}</h2><p className="text-sm text-muted-foreground mt-2 leading-relaxed">{x.text}</p></div>)}
+    </div>
+    <div className="grid md:grid-cols-2 gap-8 mb-10">
+      <div><h2 className="font-heading text-2xl font-semibold mb-4">Bo nära varandra</h2><p className="text-muted-foreground leading-relaxed mb-4">Varje lägenhet har kök och badrum samt torkmöjligheter. Direkt i närheten finns längdspår, vandringsleder och vinteraktiviteter. Vi hjälper gärna till att planera hur sällskapet ska fördelas.</p><InternalLink to="/stuga/rodfjallet">Se Rödfjället</InternalLink></div>
+      <div className="rounded-xl border bg-secondary p-6"><h2 className="font-heading text-2xl font-semibold mb-3">Andra alternativ</h2><p className="text-muted-foreground leading-relaxed mb-4">Hamrastugan rymmer åtta gäster och Skoterstugan upp till tio. Kontakta oss för att kombinera boenden och få en offert.</p><InternalLink to="/stugor">Alla boenden</InternalLink></div>
+    </div><CallCard title="Offert för ert sällskap" description="Berätta hur många ni är, vilka datum ni önskar och om ni kommer med buss. Vi hjälper er att hitta rätt kombination."/>
+  </PageBody>
+</div>;
+
+export const Caravan = () => <div className="pt-20">
+  <PageHeader title="Husvagnsplatser" intro="För dig som vill bo i egen husvagn och uppleva fjällen från Tänndalsvallen."/>
+  <PageBody><div className="max-w-4xl mx-auto space-y-10">
+    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">{[{icon:Tent,text:"Husvagnsuppställning"},{icon:Zap,text:"Elanslutning"},{icon:ShowerHead,text:"Dusch och toalett"},{icon:Utensils,text:"Diskbänk"}].map(x=><div key={x.text} className="bg-card border rounded-2xl p-6 text-center"><x.icon className="h-7 w-7 text-accent mx-auto mb-4"/><p className="font-medium text-sm">{x.text}</p></div>)}</div>
+    <div className="bg-secondary rounded-2xl p-7"><h2 className="font-heading text-2xl font-semibold mb-3">Inför din ankomst</h2><p className="text-muted-foreground leading-relaxed">Kontakta Gunilla innan du reser för att kontrollera tillgänglighet, pris, el, storlek på plats och vilka serviceutrymmen som är öppna under din vistelse.</p></div>
+    <CallCard title="Fråga om en husvagnsplats" description="Ring för att kontrollera plats och aktuella villkor."/>
+  </div></PageBody>
+</div>;
+
+export const Prices = () => <div className="pt-20">
+  <PageHeader title="Priser & bokning" intro="Priset beror på boende, datum och sällskap. Kontakta oss för aktuellt pris och vad som ingår."/>
+  <PageBody>
+    <div className="grid lg:grid-cols-[1.5fr_1fr] gap-8">
+      <section><h2 className="font-heading text-2xl font-semibold mb-4">Välj boende</h2><div className="rounded-xl border bg-card divide-y">
+        {cabins.map(c=><Link className="flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-secondary" key={c.slug} to={`/stuga/${c.slug}`}><span><strong className="font-heading">{c.name.split(" – ")[0]}</strong><span className="block text-xs text-muted-foreground mt-1">{c.bedLabel}</span></span><span className="text-sm font-medium text-accent">{c.onlineBooking ? "Bokningsförfrågan" : "Se boende"}</span></Link>)}
+        <Link to="/husvagnsplatser" className="flex justify-between gap-3 p-4 hover:bg-secondary"><strong className="font-heading">Husvagn</strong><span className="text-sm text-accent">Kontakta oss</span></Link>
+      </div></section>
+      <aside className="space-y-5"><div className="rounded-2xl bg-secondary p-6"><h2 className="font-heading text-2xl font-semibold mb-3">Så går det till</h2><ol className="space-y-3 text-sm text-muted-foreground list-decimal pl-5"><li>Välj ett boende som passar ditt sällskap.</li><li>Ring Gunilla eller använd bokningsformuläret där det finns.</li><li>Stäm av pris, betalning, ankomst och avbokningsvillkor.</li><li>Invänta bekräftelse från stugvärden.</li></ol></div><div className="rounded-2xl border bg-card p-6"><h2 className="font-heading text-xl font-semibold mb-2">Tillägg och önskemål</h2><p className="text-sm text-muted-foreground">Fråga om kostnad för linne och slutstädning. Husdjur är välkomna; extra städavgift kan förekomma.</p><InternalLink to="/bra-att-veta">Vanliga frågor</InternalLink></div><CallCard title="Ring och boka"/></aside>
+    </div>
+  </PageBody>
+</div>;
+
+const questions = [
+  ["Är stugbyn öppen hela året?", "Ja, Tänndalsvallen erbjuder boende både sommar och vinter. Fråga oss om lediga datum."],
+  ["Får jag ta med hund eller katt?", "Husdjur är välkomna. Ingen särskild avgift för själva vistelsen med husdjur angavs på den tidigare webbplatsen, men extra slutstädningsavgift kan förekomma. Bekräfta detta vid bokning."],
+  ["Kan jag hyra sänglinne och beställa slutstädning?", "Ja, linne och slutstädning har erbjudits som tillägg. Kontakta Gunilla för aktuell kostnad och vad som ingår."],
+  ["Vad finns att låna för barnfamiljer?", "Barnsängar, barnstolar, kombivagnar och sparkar samt grillhus finns enligt den tidigare boendeinformationen. Fråga vid bokningen så att vi kan bekräfta tillgången."],
+  ["Finns båt eller kanot att låna?", "Under sommartid har gäster möjlighet att låna båt, kanot och flytvästar i mån av tillgång. Fråga Gunilla innan utflykten."],
+  ["Är boendena rökfria?", "Ja, stugorna och lägenheterna är rökfria inomhus."],
+  ["Finns Wi-Fi?", "Wi-Fi anges för Rödfjällets lägenheter. Kontrollera tillgången för övriga boenden med oss om det är viktigt för din vistelse."],
+  ["När kan jag checka in och ut?", "Ankomst- och avresetider bestäms i samband med bokningen. Kontakta stugvärden om ni planerar att komma sent."],
+  ["När är min bokning bekräftad?", "En bokningsförfrågan är inte en bekräftad bokning. Invänta svar från Gunilla. Stäm av villkor för betalning, avbokning och ändring direkt med stugvärden."],
+  ["Kan större grupper komma med buss?", "Ja. Rödfjället kan passa större grupper och det finns möjlighet att parkera buss vid stugbyn. Kontakta oss för upplägg och offert."],
+];
+export const Faq = () => <div className="pt-20">
+  <PageHeader title="Bra att veta" intro="Praktisk information inför din fjällsemester."/>
+  <PageBody><div className="max-w-3xl mx-auto space-y-10">
+    <Accordion type="single" collapsible className="bg-card border rounded-2xl px-6">
+      {questions.map(([q,a],i)=><AccordionItem key={q} value={`q-${i}`}><AccordionTrigger className="text-left font-semibold">{q}</AccordionTrigger><AccordionContent className="text-muted-foreground leading-relaxed">{a}</AccordionContent></AccordionItem>)}
+    </Accordion>
+    <CallCard title="Hittar du inte svaret?"/>
+  </div></PageBody>
+</div>;
+
+export const Directions = () => <div className="pt-20">
+  <PageHeader title="Hitta hit" intro="Tänndalsvallen ligger i Tänndalen, i västra Härjedalen, nära gränsen till Norge."/>
+  <div className="container mx-auto px-6"><div className="rounded-2xl bg-secondary border p-7 flex flex-wrap items-center gap-4 justify-between"><div className="flex items-start gap-3"><MapPin className="h-6 w-6 text-accent"/><div><h2 className="font-heading text-xl font-semibold">Besöksadress</h2><p className="text-sm mt-1">{contact.address}</p></div></div><ExternalLink href={contact.map}>Öppna i Google Maps</ExternalLink></div></div>
+  <DirectionsSection/>
+  <div className="container mx-auto px-6 pb-16"><div className="max-w-3xl mx-auto"><CallCard title="Svårt att hitta?" description="Ring Gunilla om ni behöver hjälp med den sista biten fram till stugbyn."/><div className="mt-6"><InternalLink to="/vader-vaglag">Kontrollera väder och väglag innan avresa</InternalLink></div></div></div>
+</div>;
+
+export const Weather = () => <div className="pt-20">
+  <PageHeader title="Väder & väglag" intro="Fjällväder kan ändras snabbt. Kontrollera aktuella förhållanden innan resan och innan du ger dig ut." image={photo("vinter",1)} imageAlt="Vinterspår nedanför Tänndalsvallen"/>
+  <PageBody><div className="grid md:grid-cols-3 gap-6 mb-10">
+    {[{icon:CloudSun,title:"Väder och varningar",text:"Se SMHI:s aktuella varningar och väderprognoser.",href:usefulLinks.weather,label:"SMHI"},{icon:Car,title:"Trafik och väglag",text:"Kontrollera vägar, trafikstörningar och vägväder.",href:usefulLinks.traffic,label:"Trafikverket"},{icon:MapPin,title:"Spår och liftar",text:"Se aktuellt läge för leder, skidspår och skidanläggningar.",href:usefulLinks.status,label:"Funäsfjällen idag"}].map(x=><div key={x.title} className="rounded-2xl border bg-card p-6"><x.icon className="h-6 w-6 text-accent mb-4"/><h2 className="font-heading text-xl font-semibold">{x.title}</h2><p className="text-muted-foreground text-sm mt-3 mb-4">{x.text}</p><ExternalLink href={x.href}>{x.label}</ExternalLink></div>)}
+    </div><div className="bg-secondary p-7 rounded-2xl mb-10"><h2 className="font-heading text-2xl font-semibold mb-3">Inför fjällresan</h2><p className="leading-relaxed text-muted-foreground">Planera efter aktuellt väder och väglag, ha lämplig vinterutrustning i bilen och varma kläder lätt tillgängliga. Anpassa resvägen om fjällvägarna är besvärliga. För fjällturer, välj en tur som passar väder och erfarenhet och berätta för någon vart ni ska.</p></div><InternalLink to="/hitta-hit">Vägbeskrivning</InternalLink></PageBody>
+</div>;
+
+const gallery = [
+  ...cabins.map(c=>({src:c.image,title:c.name.split(" – ")[0],to:`/stuga/${c.slug}`,category:"Boende"})),
+  {src:photo("sommar",2),title:"Hamrafjället",to:"/aktiviteter/sommar",category:"Sommar & höst"},
+  {src:photo("fiske",1),title:"Tännån",to:"/aktiviteter/fiske",category:"Sommar & höst"},
+  {src:photo("fiske",2),title:"Fjällvatten",to:"/aktiviteter/fiske",category:"Sommar & höst"},
+  {src:photo("vinter",1),title:"Längdspåren vid Vallen",to:"/aktiviteter/langdskidakning",category:"Vinter"},
+  {src:photo("vinter",2),title:"Skenörens topp",to:"/aktiviteter/snoskoter",category:"Vinter"},
+  {src:photo("grillhus"),title:"Lekplats och grillhus",to:"/aktiviteter/familj",category:"Boende"},
+];
+export const Gallery = () => <div className="pt-20">
+  <PageHeader title="Bilder från Tänndalsvallen" intro="Foton från stugorna, fjällen och omgivningarna. Arkivbilder från Tänndalsvallen."/>
+  <PageBody><div className="grid grid-cols-2 lg:grid-cols-3 gap-5">{gallery.map(g=><Link key={g.src+g.title} to={g.to} className="group rounded-xl overflow-hidden bg-card border"><img src={g.src} alt={g.title} loading="lazy" className="aspect-[4/3] w-full object-cover group-hover:opacity-90"/><div className="p-4"><p className="font-heading font-semibold">{g.title}</p><p className="text-xs text-muted-foreground mt-1">{g.category}</p></div></Link>)}</div></PageBody>
+</div>;
