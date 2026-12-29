@@ -1,3 +1,4 @@
+import type { SkiResort } from "./ski-resorts";
 import type { Cabin } from "./cabins";
 import type { Activity } from "./activities";
 import type { contact, usefulLinks } from "./site";
@@ -12,6 +13,7 @@ export type Site = {
   heroImage: string;
   photos: Record<string,string>;
   otherPrices: Price[];
+  skiResorts: SkiResort[];
 };
 export type Booking = {
   id: string; cabin_slug: string; cabin_name: string; guest_name: string;

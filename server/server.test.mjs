@@ -30,6 +30,7 @@ test("local CMS/API: setup, authorization, publish, bookings, uploads, backup, p
   assert.equal((await request("/site")).cabins.length,9);
   assert.equal((await request("/auth/session")).needsSetup,true);
   await request("/admin/site","GET",undefined,401);
+  await request("/admin/visual","PUT",{sections:{},cabins:[],activities:[]},401);
   await request("/admin/bookings","GET",undefined,401);
   await request("/auth/setup","POST",{code:"wrong",email:"owner@example.com",password:"long-unique-password"},403);
   const code=output.match(/engångskod för att skapa ett konto:\s*([\w-]+)/)?.[1];assert.ok(code);
@@ -42,6 +43,19 @@ test("local CMS/API: setup, authorization, publish, bookings, uploads, backup, p
   await request("/admin/content","PUT",{texts:{"Startsida:test":"Ny text"},otherPrices:[{label:"Linne",amount:"200 kr",unit:"person",note:""}]});
   await request("/admin/content","PUT",{texts:{"x":"x"}} ,403,{headers:{Origin:"https://another.example"}});
   const published=await request("/site");assert.equal(published.cabins.find(c=>c.slug==="algen").prices[0].amount,"4 500 kr");assert.equal(published.texts["Startsida:test"],"Ny text");
+  assert.deepEqual(published.skiResorts.map(r=>[r.name,r.minutes,r.kilometers]),[["Tänndalsvallen",0,0],["Tänndalen",9,6.4],["Funäsdalsberget",20,15.3],["Ramundberget",42,37.8]]);
+  const oldSite=await request("/admin/site");
+  const newResorts=[...oldSite.skiResorts,{id:"ny-skidort",name:"Testskidort",minutes:12,kilometers:10,lat:62.6,lon:12.4}];
+  const before=oldSite.cabins.find(c=>c.slug==="algen");
+  const visualChange={sections:{skiResorts:{before:oldSite.skiResorts,after:newResorts},texts:{before:oldSite.texts,after:{...oldSite.texts,"Startsida:rubrik":"Visuell rubrik"}}},cabins:[{slug:"algen",before,after:{...before,longDescription:"Visuell beskrivning"}}],activities:[]};
+  const visualPublished=await request("/admin/visual","PUT",visualChange);
+  assert.equal(visualPublished.skiResorts.length,5);
+  assert.equal(visualPublished.texts["Startsida:rubrik"],"Visuell rubrik");
+  assert.equal(visualPublished.cabins.find(c=>c.slug==="algen").longDescription,"Visuell beskrivning");
+  await request("/admin/visual","PUT",visualChange,409); // a stale editor may not overwrite newer changes
+  await request("/admin/visual","PUT",{sections:{texts:{before:visualPublished.texts,after:{broken:"must not publish"}},skiResorts:{before:newResorts,after:[{...newResorts[0],lat:100}]}},cabins:[],activities:[]},400);
+  const stillPublished=await request("/site");
+  assert.deepEqual(stillPublished.texts,visualPublished.texts);assert.deepEqual(stillPublished.skiResorts,newResorts);
   const guest={cabin_slug:"algen",guest_name:"Test Guest",email:"guest@example.com",phone:"123",message:"test",check_in:"2099-01-03",check_out:"2099-01-10",status:"confirmed",notes:"should not publish",price:"100"};
   await request("/bookings","POST",guest,201);
   let rows=await request("/admin/bookings");assert.equal(rows[0].status,"pending");assert.equal(rows[0].notes,"");assert.equal(rows[0].price,"");
@@ -68,6 +82,7 @@ test("local CMS/API: setup, authorization, publish, bookings, uploads, backup, p
   await request("/auth/login","POST",{email:"owner@example.com",password:"long-unique-password"});
   assert.equal((await request("/admin/bookings")).length,3);
   assert.equal((await request("/site")).cabins.find(c=>c.slug==="algen").description,"Ny text");
+  assert.equal((await request("/site")).skiResorts.length,5);
   await request("/admin/account","PUT",{email:"owner@example.com",currentPassword:"long-unique-password",password:"new-long-unique-password"});
   await request("/auth/logout","POST",{});
   await request("/auth/login","POST",{email:"owner@example.com",password:"new-long-unique-password"});

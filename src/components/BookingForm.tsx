@@ -75,14 +75,14 @@ const BookingForm = ({ cabinName,cabinSlug }: BookingFormProps) => {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
-      <h3 className="font-heading text-xl font-semibold text-foreground">{t("Skicka bokningsförfrågan")}</h3>
+      <h3 className="font-heading text-xl font-semibold text-foreground">{t.edit("Skicka bokningsförfrågan")}</h3>
 
-      <p className="text-sm text-muted-foreground">{t("Välj in- och utcheckning. Förfrågan blir en bokning först när Gunilla bekräftar den.")}</p>
-      {availability.isPending ? <p role="status" className="text-sm text-muted-foreground">{t("Laddar lediga datum...")}</p> : availability.isError ? <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm"><p>{t("Lediga datum kunde inte hämtas. Försök igen eller kontakta Gunilla.")}</p><Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => availability.refetch()}>{t("Försök igen")}</Button></div> : <div className="flex items-center gap-2 text-sm text-muted-foreground"><span aria-hidden="true" className="h-3 w-3 rounded-sm bg-destructive/20 border border-destructive/40" />{t("Markerade datum är upptagna (bekräftade bokningar).")}</div>}
+      <p className="text-sm text-muted-foreground">{t.edit("Välj in- och utcheckning. Förfrågan blir en bokning först när Gunilla bekräftar den.")}</p>
+      {availability.isPending ? <p role="status" className="text-sm text-muted-foreground">{t.edit("Laddar lediga datum...")}</p> : availability.isError ? <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm"><p>{t.edit("Lediga datum kunde inte hämtas. Försök igen eller kontakta Gunilla.")}</p><Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => availability.refetch()}>{t.edit("Försök igen")}</Button></div> : <div className="flex items-center gap-2 text-sm text-muted-foreground"><span aria-hidden="true" className="h-3 w-3 rounded-sm bg-destructive/20 border border-destructive/40" />{t.edit("Markerade datum är upptagna (bekräftade bokningar).")}</div>}
       {dateError && <p role="alert" className="text-sm text-destructive">{dateError}</p>}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <label htmlFor="booking-check-in" className="text-sm font-medium text-foreground font-body">{t("Incheckning")}</label>
+          <label htmlFor="booking-check-in" className="text-sm font-medium text-foreground font-body">{t.edit("Incheckning")}</label>
           <Popover>
             <PopoverTrigger asChild>
               <Button
@@ -118,7 +118,7 @@ const BookingForm = ({ cabinName,cabinSlug }: BookingFormProps) => {
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="booking-check-out" className="text-sm font-medium text-foreground font-body">{t("Utcheckning")}</label>
+          <label htmlFor="booking-check-out" className="text-sm font-medium text-foreground font-body">{t.edit("Utcheckning")}</label>
           <Popover>
             <PopoverTrigger asChild>
               <Button
@@ -154,30 +154,30 @@ const BookingForm = ({ cabinName,cabinSlug }: BookingFormProps) => {
           </Popover>
         </div>
       </div>
-      <p className="text-xs text-muted-foreground">{t("Du kan anlända när en annan gäst checkar ut, och checka ut när nästa gäst anländer. För datum längre fram, kontakta Gunilla.")}</p>
+      <p className="text-xs text-muted-foreground">{t.edit("Du kan anlända när en annan gäst checkar ut, och checka ut när nästa gäst anländer. För datum längre fram, kontakta Gunilla.")}</p>
 
       <div className="space-y-1.5">
-        <label htmlFor="booking-name" className="text-sm font-medium text-foreground font-body">{t("Namn")}</label>
+        <label htmlFor="booking-name" className="text-sm font-medium text-foreground font-body">{t.edit("Namn")}</label>
         <Input id="booking-name" value={name} onChange={(e) => setName(e.target.value)} required placeholder={t("Ditt namn")} className="font-body" />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <label htmlFor="booking-email" className="text-sm font-medium text-foreground font-body">{t("E-post")}</label>
+          <label htmlFor="booking-email" className="text-sm font-medium text-foreground font-body">{t.edit("E-post")}</label>
           <Input type="email" id="booking-email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder={t("din@epost.se")} className="font-body" />
         </div>
         <div className="space-y-1.5">
-          <label htmlFor="booking-phone" className="text-sm font-medium text-foreground font-body">{t("Telefon")}</label>
+          <label htmlFor="booking-phone" className="text-sm font-medium text-foreground font-body">{t.edit("Telefon")}</label>
           <Input type="tel" id="booking-phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t("070-123 45 67")} className="font-body" />
         </div>
       </div>
 
       <div className="space-y-1.5">
-        <label htmlFor="booking-message" className="text-sm font-medium text-foreground font-body">{t("Meddelande")}</label>
+        <label htmlFor="booking-message" className="text-sm font-medium text-foreground font-body">{t.edit("Meddelande")}</label>
         <Textarea id="booking-message" value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t("Berätta gärna om ert sällskap och eventuella önskemål...")} rows={4} className="font-body" />
       </div>
 
-      <p className="text-xs text-muted-foreground">{t("Dina kontaktuppgifter och önskade datum skickas till stugbyn för att hantera förfrågan. Kontakta Gunilla om du har frågor om hur uppgifterna hanteras.")}</p>
+      <p className="text-xs text-muted-foreground">{t.edit("Dina kontaktuppgifter och önskade datum skickas till stugbyn för att hantera förfrågan. Kontakta Gunilla om du har frågor om hur uppgifterna hanteras.")}</p>
 
       <Button type="submit" disabled={submitting || !availability.isSuccess || availability.isFetching || !checkIn || !checkOut} className="w-full bg-accent text-accent-foreground hover:bg-accent/90 font-body font-semibold">
         {submitting ? "Skickar..." : "Skicka förfrågan"}

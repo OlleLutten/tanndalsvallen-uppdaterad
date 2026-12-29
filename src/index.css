@@ -62,3 +62,20 @@
     font-family: var(--font-heading);
   }
 }
+
+/* These outlines exist only in the authenticated visual editor, not on the public site. */
+.visual-editing .visual-editable {
+  cursor: pointer;
+  outline: 1px dashed rgba(23, 100, 84, .55);
+  outline-offset: 3px;
+  border-radius: 2px;
+  transition: outline-color .15s, background-color .15s;
+}
+.visual-editing .visual-editable:hover,
+.visual-editing .visual-editable:focus-visible {
+  outline: 2px solid #21b7a3;
+  outline-offset: 4px;
+  background-color: rgba(57, 210, 183, .10);
+}
+.visual-editing .visual-editable-image { outline-offset: -3px; }
+.visual-editing .visual-editable-image:hover { outline-offset: -4px; }

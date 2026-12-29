@@ -1,6 +1,6 @@
-import { Navigate, Outlet, NavLink } from "react-router-dom";
+import { Navigate, Outlet, NavLink, Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { Mountain, LayoutDashboard, Home as HomeIcon, CalendarCheck, FileText, LogOut, MountainSnow, Settings } from "lucide-react";
+import { Mountain, LayoutDashboard, Home as HomeIcon, CalendarCheck, FileText, LogOut, MountainSnow, Settings, Pencil } from "lucide-react";
 
 const AdminLayout = () => {
   const { user, isAdmin, loading, signOut } = useAuth();
@@ -28,6 +28,7 @@ const AdminLayout = () => {
           </a>
           <p className="text-xs text-muted-foreground mt-1">Admin</p>
         </div>
+        <div className="p-3"><Link to="/" className="rounded-lg bg-primary text-primary-foreground flex items-center justify-center gap-2 p-3 font-semibold text-sm"><Pencil className="h-4 w-4"/> Öppna hemsidan</Link><p className="text-xs text-muted-foreground mt-2">Välj Redigera sidan på den sida du vill ändra.</p></div>
         <nav className="flex-1 p-3 flex flex-wrap md:block md:space-y-1">
           {links.map((link) => (
             <NavLink

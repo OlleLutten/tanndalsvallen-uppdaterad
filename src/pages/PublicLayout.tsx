@@ -1,3 +1,4 @@
+import VisualEditor from "@/components/visual/VisualEditor";
 import { useSite } from "@/hooks/useSite";
 import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
@@ -9,11 +10,11 @@ const titles:Record<string,string>={
 const PublicLayout = () => {
   const {cabins,activities}=useSite();
   const { pathname } = useLocation();
+  useEffect(()=>{window.scrollTo(0,0);},[pathname]);
   useEffect(() => {
-    window.scrollTo(0,0);
     const title = titles[pathname] || cabins.find(c=>pathname===`/stuga/${c.slug}`)?.name || activities.find(a=>pathname===`/aktiviteter/${a.slug}`)?.title;
     document.title = title ? `${title} | Tänndalsvallens Stugby` : "Tänndalsvallens Stugby – Fjällsemester i Tänndalen";
   }, [pathname,cabins,activities]);
-  return <div className="min-h-screen flex flex-col"><Navbar/><main className="flex-1"><Outlet/></main><Footer/></div>;
+  return <VisualEditor><div className="min-h-screen flex flex-col"><Navbar/><main className="flex-1"><Outlet/></main><Footer/></div></VisualEditor>;
 };
 export default PublicLayout;

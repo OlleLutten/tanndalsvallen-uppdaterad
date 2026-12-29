@@ -1,4 +1,5 @@
 import http from "node:http";
+import { isDeepStrictEqual } from "node:util";
 import { DatabaseSync, backup } from "node:sqlite";
 import { randomBytes, randomUUID, scryptSync, timingSafeEqual, createHash } from "node:crypto";
 import { readFileSync, mkdirSync, mkdtempSync, rmSync, createReadStream } from "node:fs";
@@ -100,6 +101,56 @@ function activity(v){
     sections:array(v.sections,50).map(x=>({heading:nonempty(x.heading),text:string(x.text)})),
     resources:array(v.resources||[],50).map(x=>({label:nonempty(x.label),href:link(x.href)}))};
 }
+function validateResorts(value){
+  const resorts=array(value,40).map(r=>{
+    r=obj(r);const id=nonempty(r.id,100),name=nonempty(r.name,150);
+    assert(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id),"Ogiltigt id för skidort.");
+    assert(Number.isInteger(r.minutes)&&r.minutes>=0&&r.minutes<=10080,"Ange en giltig restid i hela minuter.");
+    assert(typeof r.kilometers==="number"&&Number.isFinite(r.kilometers)&&r.kilometers>=0&&r.kilometers<=20000,"Ange ett giltigt köravstånd.");
+    assert(typeof r.lat==="number"&&Number.isFinite(r.lat)&&Math.abs(r.lat)<=85&&typeof r.lon==="number"&&Number.isFinite(r.lon)&&Math.abs(r.lon)<=180,"Kontrollera kartans koordinater.");
+    return {id,name,minutes:r.minutes,kilometers:r.kilometers,lat:r.lat,lon:r.lon};
+  });
+  assert(resorts.length>0&&resorts[0].id==="tanndalsvallen"&&resorts[0].minutes===0&&resorts[0].kilometers===0,"Tänndalsvallen måste vara första platsen med 0 min och 0 km.");
+  assert(new Set(resorts.map(r=>r.id)).size===resorts.length,"Dubbla skidorter.");
+  return resorts;
+}
+function applyContent(s,v){
+  if(v.texts!==undefined){const t=obj(v.texts);assert(Object.keys(t).length<=1000);s.texts=Object.fromEntries(Object.entries(t).map(([k,val])=>[string(k,2000),string(val,10000)]));}
+  if(v.contact!==undefined){const c=obj(v.contact),phone=nonempty(c.phone,80);assert(/^[+\d\s()-]+$/.test(phone),"Ange ett telefonnummer.");const digits=phone.replace(/[^\d+]/g,"");s.contact={name:nonempty(c.name),phone,tel:"tel:"+(digits.startsWith("0")?"+46"+digits.slice(1):digits),address:nonempty(c.address,500),map:link(c.map)};}
+  if(v.heroImage!==undefined)s.heroImage=fileRef(v.heroImage);
+  if(v.photos!==undefined){const photos=obj(v.photos);assert(Object.keys(photos).length<=100);s.photos=Object.fromEntries(Object.entries(photos).map(([k,val])=>[string(k,100),fileRef(val)]));}
+  if(v.otherPrices!==undefined)s.otherPrices=prices(v.otherPrices);
+  if(v.usefulLinks!==undefined)s.usefulLinks=Object.fromEntries(Object.keys(seed.usefulLinks).map(k=>[k,link(v.usefulLinks[k])]));
+  if(v.skiResorts!==undefined)s.skiResorts=validateResorts(v.skiResorts);
+
+}
+function saveVisual(v){
+  const sections=obj(v.sections),allowed=["texts","photos","heroImage","contact","usefulLinks","otherPrices","skiResorts"];
+  assert(Object.keys(sections).every(k=>allowed.includes(k)),"Ogiltigt innehållsfält.");
+  const conflict=()=>fail(409,"Innehållet har ändrats från en annan redigering. Dina ändringar är inte publicerade. Kopiera det du vill behålla och öppna redigeringsläget på nytt.");
+  db.exec("BEGIN IMMEDIATE");
+  try{
+    const s=getSite(),patch={};
+    for(const [k,change] of Object.entries(sections)){
+      obj(change);assert(Object.hasOwn(change,"before")&&Object.hasOwn(change,"after"));
+      if(!isDeepStrictEqual(s[k],change.before))conflict();
+      patch[k]=change.after;
+    }
+    applyContent(s,patch);
+    for(const [name,validator] of [["cabins",cabin],["activities",activity]]){
+      const changes=array(v[name],100);
+      assert(new Set(changes.map(c=>c.slug)).size===changes.length,"Dubbla ändringar.");
+      for(const change of changes){
+        obj(change);const i=s[name].findIndex(x=>x.slug===change.slug);
+        if(i<0||!isDeepStrictEqual(s[name][i],change.before))conflict();
+        const updated=validator(change.after);assert(updated.slug===change.slug,"Webbadressen får inte ändras här.");
+        s[name][i]=updated;
+      }
+    }
+    saveSite(s);db.exec("COMMIT");
+    return {...s,cabins:s.cabins.filter(x=>!x.hidden)};
+  }catch(e){db.exec("ROLLBACK");throw e;}
+}
 function date(v){assert(typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(Date.parse(v))&&new Date(v+"T00:00:00Z").toISOString().slice(0,10)===v,"Ogiltigt datum.");return v;}
 const today=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Stockholm",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 function related(slug){
@@ -190,14 +241,10 @@ const server=http.createServer(async(req,res)=>{
       const v=await json(req),s=getSite();s.activities=array(v.activities,100).map(activity);
       assert(new Set(s.activities.map(x=>x.slug)).size===s.activities.length,"Dubbla webbadresser.");saveSite(s);return send(res,{ok:true});
     }
+    if(p==="/admin/visual"&&m==="PUT")return send(res,saveVisual(await json(req)));
     if(p==="/admin/content"&&m==="PUT"){
       const v=await json(req),s=getSite();
-      if(v.texts!==undefined){const t=obj(v.texts);assert(Object.keys(t).length<=1000);s.texts=Object.fromEntries(Object.entries(t).map(([k,val])=>[string(k,2000),string(val,10000)]));}
-      if(v.contact!==undefined){const c=obj(v.contact),phone=nonempty(c.phone,80);assert(/^[+\d\s()-]+$/.test(phone),"Ange ett telefonnummer.");const digits=phone.replace(/[^\d+]/g,"");s.contact={name:nonempty(c.name),phone,tel:"tel:"+(digits.startsWith("0")?"+46"+digits.slice(1):digits),address:nonempty(c.address,500),map:link(c.map)};}
-      if(v.heroImage!==undefined)s.heroImage=fileRef(v.heroImage);
-      if(v.photos!==undefined){const photos=obj(v.photos);assert(Object.keys(photos).length<=100);s.photos=Object.fromEntries(Object.entries(photos).map(([k,val])=>[string(k,100),fileRef(val)]));}
-      if(v.otherPrices!==undefined)s.otherPrices=prices(v.otherPrices);
-      if(v.usefulLinks!==undefined)s.usefulLinks=Object.fromEntries(Object.keys(seed.usefulLinks).map(k=>[k,link(v.usefulLinks[k])]));
+      applyContent(s,v);
       saveSite(s);return send(res,{ok:true});
     }
     if(p==="/admin/upload"&&m==="POST"){const buf=await body(req,15*1024*1024),mime=req.headers["content-type"];const ext=mediaType(buf,mime),id=randomUUID()+"."+ext;

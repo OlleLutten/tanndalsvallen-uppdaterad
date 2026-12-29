@@ -199,7 +199,11 @@
     "Elljusspår – cirka 2 km",
     "Avstånd enligt den tidigare stugbyinformationen; kontrollera aktuella tjänsters öppettider före besök.",
     "Se aktuell spår-, led- och liftstatus",
-    "Hitta ditt boende inför fjällsemestern"
+    "Hitta ditt boende inför fjällsemestern",
+    "Alla",
+    "Vinter",
+    "Sommar & höst",
+    "Året runt"
   ],
   "Aktivitetssidor": [
     "Aktiviteten hittades inte",
@@ -310,5 +314,18 @@
   "Kontaktkort": [
     "Planera din vistelse",
     "Ring Gunilla för lediga datum, aktuella priser och hjälp att välja boende."
+  ],
+  "Skidortskarta": [
+    "Skidåkning i Funäsfjällen",
+    "Fjällen på nära håll",
+    "Bo på Tänndalsvallen och upptäck områdets skidorter. Här ser du hur långt du har till backarna med bil.",
+    "Ditt boende som utgångspunkt",
+    "Kartbakgrunden kunde inte läsas in. Skidorternas positioner visas ändå.",
+    "Skidorter från Tänndalsvallen",
+    "Ungefärlig restid med bil",
+    "Här bor du",
+    "Visa vägbeskrivning",
+    "Restider och köravstånd är uppskattningar. Väder och vägförhållanden påverkar restiden.",
+    "Visa läget på kartan"
   ]
 }
