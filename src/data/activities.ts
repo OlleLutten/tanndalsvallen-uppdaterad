@@ -1,8 +1,8 @@
 import { photo } from "@/data/cabins";
 import { usefulLinks } from "@/data/site";
-import skiingImage from "@/assets/activity-skiing.jpg";
+const skiingImage = "/originalbilder/skidakning.jpg";
 
-type Activity = {
+export type Activity = {
   slug: string;
   title: string;
   season: "Vinter" | "Sommar & höst" | "Året runt";

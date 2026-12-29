@@ -1,0 +1,21 @@
+import {render,screen,waitFor,cleanup} from "@testing-library/react";
+import {afterEach,it,expect,vi} from "vitest";
+import {QueryClient,QueryClientProvider} from "@tanstack/react-query";
+import {MemoryRouter,Routes,Route} from "react-router-dom";
+import {SiteProvider,defaultSite} from "@/hooks/useSite";
+import CabinDetail from "@/pages/CabinDetail";
+import HeroSection from "@/components/HeroSection";
+vi.mock("@/components/BookingForm",()=>({default:()=>null}));
+afterEach(()=>{cleanup();vi.unstubAllGlobals();});
+it("renders database-published cabin prices, description and homepage text",async()=>{
+ const seed=structuredClone(defaultSite);
+ seed.cabins=seed.cabins.map(c=>c.slug==="algen"?{...c,longDescription:"Kontrollerad ny stugbeskrivning",prices:[{label:"Vintervecka",amount:"4 500 kr",unit:"vecka",note:"vecka 8"}]}:c);
+ seed.texts["Startsida – toppbild:Tänndalsvallens Stugby"]="Ny rubrik från databasen";
+ vi.stubGlobal("fetch",vi.fn(async()=>new Response(JSON.stringify(seed),{status:200,headers:{"Content-Type":"application/json"}})));
+ const qc=new QueryClient({defaultOptions:{queries:{retry:false}}});
+ render(<QueryClientProvider client={qc}><SiteProvider><MemoryRouter initialEntries={["/stuga/algen"]}><HeroSection/><Routes><Route path="/stuga/:slug" element={<CabinDetail/>}/></Routes></MemoryRouter></SiteProvider></QueryClientProvider>);
+ await waitFor(()=>expect(screen.getByText("Kontrollerad ny stugbeskrivning")).toBeInTheDocument());
+ expect(screen.getByText("Vintervecka")).toBeInTheDocument();
+ expect(screen.getByText("4 500 kr",{exact:false})).toBeInTheDocument();
+ expect(screen.getByText("Ny rubrik från databasen")).toBeInTheDocument();
+});

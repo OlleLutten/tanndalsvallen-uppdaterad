@@ -1,109 +1,24 @@
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { format } from "date-fns";
-import { sv } from "date-fns/locale";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useToast } from "@/hooks/use-toast";
-import type { Database } from "@/integrations/supabase/types";
-
-type Booking = Database["public"]["Tables"]["bookings"]["Row"];
-
-const statusLabels: Record<string, string> = {
-  pending: "Väntande",
-  confirmed: "Bekräftad",
-  cancelled: "Avbokad",
-};
-
-const statusColors: Record<string, string> = {
-  pending: "bg-yellow-100 text-yellow-800",
-  confirmed: "bg-green-100 text-green-800",
-  cancelled: "bg-red-100 text-red-800",
-};
-
-const AdminBookings = () => {
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const [loading, setLoading] = useState(true);
-  const { toast } = useToast();
-
-  const fetchBookings = async () => {
-    const { data, error } = await supabase
-      .from("bookings")
-      .select("*")
-      .order("created_at", { ascending: false });
-    if (!error && data) setBookings(data);
-    setLoading(false);
-  };
-
-  useEffect(() => { fetchBookings(); }, []);
-
-  const updateStatus = async (id: string, status: string) => {
-    const { error } = await supabase.from("bookings").update({ status }).eq("id", id);
-    if (error) {
-      toast({ title: "Fel", description: "Kunde inte uppdatera status.", variant: "destructive" });
-    } else {
-      toast({ title: "Uppdaterad", description: `Status ändrad till ${statusLabels[status]}.` });
-      fetchBookings();
-    }
-  };
-
-  const deleteBooking = async (id: string) => {
-    if (!confirm("Vill du ta bort denna bokning?")) return;
-    await supabase.from("bookings").delete().eq("id", id);
-    fetchBookings();
-  };
-
-  if (loading) return <p className="text-muted-foreground">Laddar bokningar...</p>;
-
-  return (
-    <div>
-      <h1 className="font-heading text-2xl font-bold text-foreground mb-6">Bokningar</h1>
-      {bookings.length === 0 ? (
-        <p className="text-muted-foreground">Inga bokningar ännu.</p>
-      ) : (
-        <div className="space-y-4">
-          {bookings.map((b) => (
-            <div key={b.id} className="bg-card rounded-xl p-6 shadow-sm border border-border">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="space-y-1">
-                  <h3 className="font-semibold text-foreground">{b.guest_name}</h3>
-                  <p className="text-sm text-muted-foreground">{b.email} · {b.phone}</p>
-                  <p className="text-sm text-muted-foreground">
-                    Stuga: <strong>{b.cabin_name || "–"}</strong>
-                  </p>
-                  {b.check_in && b.check_out && (
-                    <p className="text-sm text-muted-foreground">
-                      {format(new Date(b.check_in), "d MMM yyyy", { locale: sv })} – {format(new Date(b.check_out), "d MMM yyyy", { locale: sv })}
-                    </p>
-                  )}
-                  {b.message && <p className="text-sm text-muted-foreground mt-2 italic">"{b.message}"</p>}
-                  <p className="text-xs text-muted-foreground">
-                    Skapad: {format(new Date(b.created_at), "d MMM yyyy HH:mm", { locale: sv })}
-                  </p>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Select value={b.status} onValueChange={(v) => updateStatus(b.id, v)}>
-                    <SelectTrigger className="w-36">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="pending">Väntande</SelectItem>
-                      <SelectItem value="confirmed">Bekräftad</SelectItem>
-                      <SelectItem value="cancelled">Avbokad</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <Button variant="destructive" size="sm" onClick={() => deleteBooking(b.id)}>
-                    Ta bort
-                  </Button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
-
-export default AdminBookings;
+import {useEffect,useState} from "react";
+import {api} from "@/lib/api";
+import type {Booking,Site,ManagedCabin} from "@/data/models";
+import {Panel,Field} from "@/components/AdminFields";
+import {Button} from "@/components/ui/button";
+import {useToast} from "@/hooks/use-toast";
+const states={pending:"Förfrågan",confirmed:"Bekräftad",cancelled:"Avbokad",blocked:"Blockerad"};
+const blank=():Booking=>({id:"",cabin_slug:"",cabin_name:"",guest_name:"",email:"",phone:"",message:"",notes:"",check_in:"",check_out:"",status:"confirmed",price:"",created_at:""});
+export default function AdminBookings(){
+ const [rows,setRows]=useState<Booking[]>([]),[cabins,setCabins]=useState<ManagedCabin[]>([]),[editing,setEditing]=useState<Booking|null>(null),[filter,setFilter]=useState("all"),[search,setSearch]=useState(""),[error,setError]=useState(""),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
+ const {toast}=useToast();
+ const load=()=>Promise.all([api<Booking[]>("/admin/bookings"),api<Site>("/admin/site")]).then(([b,s])=>{setRows(b);setCabins(s.cabins);}).catch(e=>setError(e.message)).finally(()=>setLoading(false));
+ useEffect(()=>{load();},[]);
+ const update=(k:keyof Booking,v:string)=>setEditing(b=>b?{...b,[k]:v}:b);
+ async function save(){if(!editing)return;setBusy(true);setError("");try{await api(editing.id?"/admin/bookings/"+editing.id:"/admin/bookings",editing.id?"PUT":"POST",editing);setEditing(null);toast({title:"Bokningen sparad"});await load();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
+ async function remove(id:string){if(!confirm("Ta bort bokningen permanent?"))return;try{await api("/admin/bookings/"+id,"DELETE");await load();}catch(e){setError((e as Error).message);}}
+ const visible=rows.filter(b=>(filter==="all"||b.status===filter)&&[b.guest_name,b.cabin_name,b.email,b.check_in].join(" ").toLowerCase().includes(search.toLowerCase()));
+ return <div className="max-w-5xl space-y-5"><div className="flex justify-between flex-wrap gap-3"><h1 className="font-heading text-3xl font-semibold">Bokningar</h1>{editing?<Button variant="outline" onClick={()=>setEditing(null)}>Tillbaka</Button>:<div className="flex gap-2"><Button variant="outline" onClick={()=>setEditing({...blank(),status:"blocked",guest_name:"Blockerad",cabin_slug:cabins[0]?.slug||""})}>Blockera datum</Button><Button onClick={()=>setEditing({...blank(),cabin_slug:cabins[0]?.slug||""})}>Ny bokning</Button></div>}</div>{error&&<p role="alert" className="text-destructive">{error}</p>}
+ {editing?<form onSubmit={e=>{e.preventDefault();save();}} className="space-y-4"><Panel><div className="grid sm:grid-cols-2 gap-4"><label className="text-sm">Boende<select className="block border rounded-md bg-background p-2 w-full" required value={editing.cabin_slug} onChange={e=>update("cabin_slug",e.target.value)}><option value="">Välj boende</option>{cabins.map(c=><option value={c.slug} key={c.slug}>{c.name}</option>)}</select></label><label className="text-sm">Status<select className="block border rounded-md bg-background p-2 w-full" value={editing.status} onChange={e=>update("status",e.target.value)}>{Object.entries(states).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+ <Field label="Incheckning" type="date" required value={editing.check_in} onChange={v=>update("check_in",v)}/><Field label="Utcheckning" type="date" required value={editing.check_out} onChange={v=>update("check_out",v)}/><Field label="Gäst / anledning" required value={editing.guest_name} onChange={v=>update("guest_name",v)}/><Field label="Avtalat pris" value={editing.price} onChange={v=>update("price",v)}/><Field label="E-post" value={editing.email} type="email" onChange={v=>update("email",v)}/><Field label="Telefon" value={editing.phone} onChange={v=>update("phone",v)}/></div><Field label="Gästens meddelande" area value={editing.message} onChange={v=>update("message",v)}/><Field label="Interna anteckningar" area value={editing.notes} onChange={v=>update("notes",v)}/></Panel><Button type="submit" disabled={busy}>{busy?"Sparar…":"Spara bokning"}</Button></form>:
+ <><Panel><div className="flex flex-wrap gap-3 items-end"><div className="flex-1"><Field label="Sök gäst, boende eller datum" value={search} onChange={setSearch}/></div><label className="text-sm">Status<select className="block border rounded-md bg-background p-2" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Alla</option>{Object.entries(states).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label></div></Panel>
+ {loading?<p>Laddar…</p>:visible.length===0?<p className="text-muted-foreground">Inga bokningar här ännu.</p>:visible.map(b=><Panel key={b.id}><div className="flex flex-wrap items-start gap-4 justify-between"><div className="space-y-1"><h2 className="font-semibold">{b.guest_name} — {b.cabin_name}</h2><p className="text-sm">{b.check_in} → {b.check_out} · <strong>{states[b.status]}</strong>{b.price?" · "+b.price:""}</p><p className="text-sm text-muted-foreground">{b.email} {b.phone}</p>{b.message&&<p className="text-sm">{b.message}</p>}{b.notes&&<p className="text-sm italic">{b.notes}</p>}</div><div className="flex gap-2"><Button variant="outline" onClick={()=>setEditing({...b})}>Redigera</Button><Button variant="outline" onClick={()=>remove(b.id)}>Ta bort</Button></div></div></Panel>)}</>}
+ </div>;
+}

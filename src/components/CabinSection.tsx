@@ -1,15 +1,21 @@
+import { useText } from "@/hooks/useSite";
+import { useSite } from "@/hooks/useSite";
 import { Bed, ArrowRight, SlidersHorizontal } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useState } from "react";
-import { cabins } from "@/data/cabins";
+
+
+const CabinSection = () => {
+ const t=useText("Boende");
 
 const filters = [
-  { label: "Alla boenden", value: "all" },
-  { label: "Stugor", value: "stuga" },
-  { label: "Lägenheter", value: "lägenhet" },
-  { label: "8+ bäddar", value: "large" },
+  { label: t("Alla boenden"), value: "all" },
+  { label: t("Stugor"), value: "stuga" },
+  { label: t("Lägenheter"), value: "lägenhet" },
+  { label: t("8+ bäddar"), value: "large" },
 ];
-const CabinSection = () => {
+
+  const {cabins}=useSite();
   const [filter, setFilter] = useState("all");
   const visible = cabins.filter(c => filter === "all" || (filter === "large" ? c.beds >= 8 : c.kind === filter));
   return (
@@ -19,7 +25,7 @@ const CabinSection = () => {
           <SlidersHorizontal className="h-4 w-4 text-muted-foreground mr-1" />
           {filters.map(f => <button key={f.value} aria-pressed={filter === f.value} onClick={() => setFilter(f.value)}
             className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${filter === f.value ? "bg-primary text-primary-foreground border-primary" : "bg-card hover:bg-secondary"}`}>{f.label}</button>)}
-          <span aria-live="polite" className="text-sm text-muted-foreground ml-auto">{visible.length} boenden</span>
+          <span aria-live="polite" className="text-sm text-muted-foreground ml-auto">{visible.length}{t(" boenden")}</span>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map(cabin => (
@@ -32,14 +38,14 @@ const CabinSection = () => {
                 <h2 className="font-heading text-2xl font-semibold">{cabin.name.split(" – ")[0]}</h2>
                 <p className="text-muted-foreground leading-relaxed text-sm">{cabin.description}</p>
                 <div className="flex flex-wrap gap-2">{cabin.amenities.slice(0,3).map(a => <span key={a} className="bg-secondary rounded-full px-3 py-1 text-xs">{a}</span>)}</div>
-                <Link to={`/stuga/${cabin.slug}`} className="inline-flex items-center gap-2 text-accent font-semibold text-sm pt-3 mt-auto">Se boendet <ArrowRight className="h-4 w-4" /></Link>
+                <Link to={`/stuga/${cabin.slug}`} className="inline-flex items-center gap-2 text-accent font-semibold text-sm pt-3 mt-auto">{t("Se boendet ")}<ArrowRight className="h-4 w-4" /></Link>
               </div>
             </article>
           ))}
         </div>
         <div className="grid md:grid-cols-2 gap-6 mt-10">
-          <Link to="/gruppboende" className="bg-primary text-primary-foreground rounded-2xl p-7 hover:opacity-95"><h2 className="font-heading text-2xl font-semibold">Gruppboende</h2><p className="mt-2 text-sm text-primary-foreground/80">Rödfjällets lägenheter kan kombineras för större sällskap, klubbar och träningsgrupper.</p><span className="inline-flex gap-2 items-center mt-4 font-medium">Läs mer <ArrowRight className="h-4 w-4"/></span></Link>
-          <Link to="/husvagnsplatser" className="bg-secondary rounded-2xl p-7 border"><h2 className="font-heading text-2xl font-semibold">Husvagnsplatser</h2><p className="mt-2 text-sm text-muted-foreground">Ta med ditt eget boende till fjällen. Uppställning med el och serviceutrymmen.</p><span className="inline-flex items-center gap-2 mt-4 font-medium text-accent">Läs mer <ArrowRight className="h-4 w-4"/></span></Link>
+          <Link to="/gruppboende" className="bg-primary text-primary-foreground rounded-2xl p-7 hover:opacity-95"><h2 className="font-heading text-2xl font-semibold">{t("Gruppboende")}</h2><p className="mt-2 text-sm text-primary-foreground/80">{t("Rödfjällets lägenheter kan kombineras för större sällskap, klubbar och träningsgrupper.")}</p><span className="inline-flex gap-2 items-center mt-4 font-medium">{t("Läs mer ")}<ArrowRight className="h-4 w-4"/></span></Link>
+          <Link to="/husvagnsplatser" className="bg-secondary rounded-2xl p-7 border"><h2 className="font-heading text-2xl font-semibold">{t("Husvagnsplatser")}</h2><p className="mt-2 text-sm text-muted-foreground">{t("Ta med ditt eget boende till fjällen. Uppställning med el och serviceutrymmen.")}</p><span className="inline-flex items-center gap-2 mt-4 font-medium text-accent">{t("Läs mer ")}<ArrowRight className="h-4 w-4"/></span></Link>
         </div>
       </div>
     </section>

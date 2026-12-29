@@ -1,133 +1,24 @@
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { useToast } from "@/hooks/use-toast";
-import type { Database } from "@/integrations/supabase/types";
-
-type SiteContent = Database["public"]["Tables"]["site_content"]["Row"];
-
-interface ContentSection {
-  section_key: string;
-  label: string;
-  fields: { key: string; label: string; type: "text" | "textarea" }[];
+import {useEffect,useState} from "react";
+import {api} from "@/lib/api";
+import {useRefreshSite} from "@/hooks/useSite";
+import type {Site} from "@/data/models";
+import {Panel,Field,MediaField,PriceEditor} from "@/components/AdminFields";
+import {Button} from "@/components/ui/button";
+import {useToast} from "@/hooks/use-toast";
+import fields from "@/data/text-fields.json";
+type Group=keyof typeof fields;
+export default function AdminContent(){
+ const [site,setSite]=useState<Site|null>(null),[group,setGroup]=useState<Group>("Startsida"),[search,setSearch]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
+ const refresh=useRefreshSite(),{toast}=useToast();
+ useEffect(()=>{api<Site>("/admin/site").then(setSite).catch(e=>setError(e.message));},[]);
+ async function save(payload:Partial<Site>){setBusy(true);setError("");try{await api("/admin/content","PUT",payload);await refresh();toast({title:"Sparat och publicerat"});}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
+ if(!site)return <p role="status">{error||"Laddar innehåll…"}</p>;
+ const contact=site.contact,phrases=fields[group].filter(s=>!search||s.toLowerCase().includes(search.toLowerCase())||(site.texts[group+":"+s]||"").toLowerCase().includes(search.toLowerCase()));
+ return <div className="max-w-4xl space-y-5"><h1 className="font-heading text-3xl font-semibold">Webbplatsens innehåll</h1>{error&&<p role="alert" className="text-destructive">{error}</p>}
+ <Panel><h2 className="font-heading text-xl font-semibold">Kontakt och startsida</h2><div className="grid sm:grid-cols-2 gap-3">{(["name","phone","address","map"] as const).map((k,i)=><Field key={k} label={["Kontaktperson","Telefon","Besöksadress","Kartlänk (HTTPS)"][i]} value={contact[k]} onChange={v=>setSite(s=>s?{...s,contact:{...s.contact,[k]:v}}:s)}/>)}</div><MediaField label="Startsidesbild" value={site.heroImage} onChange={v=>{if(v)setSite(s=>s?{...s,heroImage:v}:s);}}/><Button disabled={busy} onClick={()=>save({contact,heroImage:site.heroImage})}>Spara kontakt och bild</Button></Panel>
+ <Panel><h2 className="font-heading text-xl font-semibold">Gemensamma bilder och galleri</h2><p className="text-sm text-muted-foreground">Dessa bilder används på flera sidor. Boende- och aktivitetsbilder redigeras under respektive flik.</p><div className="grid sm:grid-cols-2 gap-4">{Object.entries({"sommar-2":"Hamrafjället","grillhus-1":"Grillhus och lekplats","vinter-1":"Längdspåren","vinter-2":"Skenörens topp","rodfjallet-1":"Gruppboende","fiske-1":"Tännån","fiske-2":"Fjällvatten","fiske-3":"Fjällfisk"}).map(([k,label])=><MediaField key={k} label={label} value={site.photos?.[k]||"/originalbilder/"+k+".jpg"} onChange={v=>setSite(s=>s?{...s,photos:{...s.photos,[k]:v||"/originalbilder/"+k+".jpg"}}:s)}/>)}</div><Button disabled={busy} onClick={()=>save({photos:site.photos||{}})}>Spara bilder</Button></Panel>
+ <Panel><h2 className="font-heading text-xl font-semibold">Övriga priser</h2><p className="text-sm text-muted-foreground">Husvagn, slutstädning, linne och andra tillägg. Visas på sidan Priser & bokning.</p><PriceEditor prices={site.otherPrices} onChange={v=>setSite(s=>s?{...s,otherPrices:v}:s)}/><Button disabled={busy} onClick={()=>save({otherPrices:site.otherPrices})}>Spara priser</Button></Panel>
+ <Panel><h2 className="font-heading text-xl font-semibold">Texter per sida</h2><p className="text-sm text-muted-foreground">Välj sida eller avsnitt. Originaltexten står under varje ändrat fält. Boendespecifika och aktivitetsspecifika texter redigeras i sina egna flikar.</p><div className="grid sm:grid-cols-2 gap-3"><label className="text-sm">Avsnitt<select className="block border rounded-md bg-background p-2 w-full" value={group} onChange={e=>{setGroup(e.target.value as Group);setSearch("");}}>{Object.keys(fields).map(g=><option key={g}>{g}</option>)}</select></label><Field label="Sök text i avsnittet" value={search} onChange={setSearch}/></div>
+ <div className="space-y-5">{phrases.map((original,i)=>{const k=group+":"+original;const value=site.texts[k]??original;return <div key={k} className="border-t pt-4"><Field label={original.length<=80?original:"Text "+(i+1)+" – "+original.slice(0,70)+"…"} area={original.length>85} value={value} onChange={v=>setSite(s=>s?{...s,texts:{...s.texts,[k]:v}}:s)}/>{value!==original&&<div className="mt-1 flex gap-2 items-start"><p className="text-xs text-muted-foreground flex-1">Original: {original}</p><Button variant="ghost" size="sm" onClick={()=>setSite(s=>s?{...s,texts:{...s.texts,[k]:original}}:s)}>Återställ</Button></div>}</div>;})}</div><Button disabled={busy} onClick={()=>save({texts:site.texts})}>Spara texter</Button></Panel>
+ <Panel><h2 className="font-heading text-xl font-semibold">Externa länkar</h2>{Object.entries(site.usefulLinks).map(([k,v])=><Field key={k} label={k} value={v} onChange={v=>setSite(s=>s?{...s,usefulLinks:{...s.usefulLinks,[k]:v}}:s)}/>)}<Button disabled={busy} onClick={()=>save({usefulLinks:site.usefulLinks})}>Spara länkar</Button></Panel></div>;
 }
-
-const sections: ContentSection[] = [
-  {
-    section_key: "hero",
-    label: "Hjältesektion",
-    fields: [
-      { key: "subtitle", label: "Underrubrik", type: "text" },
-      { key: "heading", label: "Rubrik", type: "text" },
-      { key: "description", label: "Beskrivning", type: "textarea" },
-    ],
-  },
-  {
-    section_key: "about",
-    label: "Om vallen",
-    fields: [
-      { key: "heading", label: "Rubrik", type: "text" },
-      { key: "paragraph1", label: "Stycke 1", type: "textarea" },
-      { key: "paragraph2", label: "Stycke 2", type: "textarea" },
-      { key: "paragraph3", label: "Stycke 3", type: "textarea" },
-      { key: "signature", label: "Signatur", type: "text" },
-    ],
-  },
-  {
-    section_key: "contact",
-    label: "Kontakt",
-    fields: [
-      { key: "name", label: "Kontaktperson", type: "text" },
-      { key: "role", label: "Roll", type: "text" },
-      { key: "phone", label: "Telefon", type: "text" },
-      { key: "address", label: "Adress", type: "text" },
-    ],
-  },
-];
-
-const AdminContent = () => {
-  const [data, setData] = useState<Record<string, Record<string, string>>>({});
-  const [loading, setLoading] = useState(true);
-  const { toast } = useToast();
-
-  useEffect(() => {
-    const fetchContent = async () => {
-      const { data: rows } = await supabase.from("site_content").select("*");
-      const mapped: Record<string, Record<string, string>> = {};
-      (rows || []).forEach((row) => {
-        mapped[row.section_key] = (row.content as Record<string, string>) || {};
-      });
-      setData(mapped);
-      setLoading(false);
-    };
-    fetchContent();
-  }, []);
-
-  const handleSave = async (sectionKey: string) => {
-    const content = data[sectionKey] || {};
-    const section = sections.find((s) => s.section_key === sectionKey);
-
-    const { data: existing } = await supabase
-      .from("site_content")
-      .select("id")
-      .eq("section_key", sectionKey)
-      .maybeSingle();
-
-    const payload = {
-      section_key: sectionKey,
-      title: section?.label || sectionKey,
-      content: content as unknown as Database["public"]["Tables"]["site_content"]["Insert"]["content"],
-    };
-
-    if (existing) {
-      await supabase.from("site_content").update(payload).eq("id", existing.id);
-    } else {
-      await supabase.from("site_content").insert(payload);
-    }
-    toast({ title: "Sparat!", description: `${section?.label} har uppdaterats.` });
-  };
-
-  const updateField = (sectionKey: string, fieldKey: string, value: string) => {
-    setData((prev) => ({
-      ...prev,
-      [sectionKey]: { ...(prev[sectionKey] || {}), [fieldKey]: value },
-    }));
-  };
-
-  if (loading) return <p className="text-muted-foreground">Laddar innehåll...</p>;
-
-  return (
-    <div>
-      <h1 className="font-heading text-2xl font-bold text-foreground mb-6">Redigera innehåll</h1>
-      <div className="space-y-8 max-w-2xl">
-        {sections.map((section) => (
-          <div key={section.section_key} className="bg-card rounded-xl p-6 shadow-sm border border-border space-y-4">
-            <h2 className="font-heading text-lg font-semibold text-foreground">{section.label}</h2>
-            {section.fields.map((field) => (
-              <div key={field.key} className="space-y-1.5">
-                <label className="text-sm font-medium text-foreground">{field.label}</label>
-                {field.type === "textarea" ? (
-                  <Textarea
-                    value={data[section.section_key]?.[field.key] || ""}
-                    onChange={(e) => updateField(section.section_key, field.key, e.target.value)}
-                    rows={3}
-                  />
-                ) : (
-                  <Input
-                    value={data[section.section_key]?.[field.key] || ""}
-                    onChange={(e) => updateField(section.section_key, field.key, e.target.value)}
-                  />
-                )}
-              </div>
-            ))}
-            <Button onClick={() => handleSave(section.section_key)}>Spara {section.label.toLowerCase()}</Button>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-export default AdminContent;

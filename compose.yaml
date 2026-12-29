@@ -1,19 +1,38 @@
 services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: api
+    pull_policy: build
+    restart: unless-stopped
+    environment:
+      COOKIE_SECURE: "${COOKIE_SECURE:-false}"
+    volumes:
+      - tanndalsvallen_data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/healthz').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
   web:
     build:
       context: .
       dockerfile: Dockerfile
-      args:
-        VITE_SUPABASE_URL: "${VITE_SUPABASE_URL:-}"
-        VITE_SUPABASE_PUBLISHABLE_KEY: "${VITE_SUPABASE_PUBLISHABLE_KEY:-}"
-    # A Git redeployment must build from the updated source, not a cached tag.
+      target: production
     pull_policy: build
     restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
     ports:
       - "${WEB_PORT:-30880}:80"
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1/healthz && wget -qO /dev/null http://127.0.0.1/originalbilder/algen-1.jpg && wget -qO /dev/null http://127.0.0.1/planritningar/algen.pdf || exit 1"]
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1/healthz && wget -qO /dev/null http://127.0.0.1/api/healthz && wget -qO /dev/null http://127.0.0.1/originalbilder/algen-1.jpg && wget -qO /dev/null http://127.0.0.1/planritningar/algen.pdf || exit 1"]
       interval: 30s
       timeout: 5s
       retries: 3
       start_period: 10s
+volumes:
+  tanndalsvallen_data:

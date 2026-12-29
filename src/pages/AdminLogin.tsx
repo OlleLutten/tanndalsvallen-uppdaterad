@@ -1,62 +1,20 @@
-import { useState } from "react";
-import { Navigate } from "react-router-dom";
-import { useAuth } from "@/hooks/useAuth";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Mountain } from "lucide-react";
-
-const AdminLogin = () => {
-  const { signIn, isAdmin, loading, user } = useAuth();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-
-  if (loading) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Laddar...</div>;
-  if (user && isAdmin) return <Navigate to="/admin" replace />;
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-    setSubmitting(true);
-    const { error } = await signIn(email, password);
-    if (error) {
-      setError("Fel e-post eller lösenord.");
-    }
-    setSubmitting(false);
-  };
-
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-secondary px-6">
-      <div className="w-full max-w-sm">
-        <div className="flex items-center justify-center gap-2 mb-8">
-          <Mountain className="h-6 w-6 text-primary" />
-          <span className="font-heading text-xl font-bold text-primary">Admin</span>
-        </div>
-        <form onSubmit={handleSubmit} className="bg-card rounded-2xl p-8 shadow-md space-y-5">
-          <h1 className="font-heading text-xl font-bold text-foreground text-center">Logga in</h1>
-          {error && <p className="text-sm text-destructive text-center">{error}</p>}
-          {user && !isAdmin && (
-            <p className="text-sm text-destructive text-center">Du har inte admin-behörighet.</p>
-          )}
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-foreground font-body">E-post</label>
-            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-foreground font-body">Lösenord</label>
-            <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-          </div>
-          <Button type="submit" className="w-full" disabled={submitting}>
-            {submitting ? "Loggar in..." : "Logga in"}
-          </Button>
-          <a href="/" className="block text-center text-sm text-muted-foreground hover:underline mt-2">
-            ← Tillbaka till hemsidan
-          </a>
-        </form>
-      </div>
-    </div>
-  );
-};
-
-export default AdminLogin;
+import {useState} from "react";
+import {Navigate} from "react-router-dom";
+import {useAuth} from "@/hooks/useAuth";
+import {Button} from "@/components/ui/button";
+import {Input} from "@/components/ui/input";
+import {Mountain} from "lucide-react";
+export default function AdminLogin(){
+ const auth=useAuth(),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[code,setCode]=useState(""),[error,setError]=useState(""),[busy,setBusy]=useState(false);
+ if(auth.loading)return <div className="p-12 text-center">Laddar...</div>;
+ if(auth.isAdmin)return <Navigate to="/admin" replace/>;
+ return <div className="min-h-screen flex items-center justify-center bg-secondary px-5"><div className="max-w-md w-full space-y-5"><div className="flex items-center justify-center gap-2 text-primary font-heading text-xl font-bold"><Mountain/>Tänndalsvallen – Admin</div>
+ <form className="space-y-4 rounded-2xl bg-card border p-7 shadow-sm" onSubmit={async e=>{e.preventDefault();setBusy(true);setError("");try{await auth.signIn(email,password,auth.needsSetup?code:undefined);}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}>
+ <h1 className="font-heading text-2xl font-semibold">{auth.needsSetup?"Skapa administratör":"Logga in"}</h1>
+ {auth.needsSetup&&<><p className="text-sm text-muted-foreground">Första installationen. Hämta engångskoden i API-containerns logg i Portainer och välj ditt eget lösenord (minst 12 tecken).</p><label className="block text-sm">Engångskod<Input autoComplete="off" value={code} onChange={e=>setCode(e.target.value)} required/></label></>}
+ {(error||auth.error)&&<p role="alert" className="text-sm text-destructive">{error||auth.error}</p>}
+ <label className="block text-sm">E-post<Input type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} required/></label>
+ <label className="block text-sm">Lösenord<Input type="password" autoComplete={auth.needsSetup?"new-password":"current-password"} minLength={auth.needsSetup?12:undefined} value={password} onChange={e=>setPassword(e.target.value)} required/></label>
+ <Button className="w-full" disabled={busy||!!auth.error} type="submit">{busy?"Vänta…":auth.needsSetup?"Skapa konto":"Logga in"}</Button><a className="block text-center text-sm text-muted-foreground" href="/">Tillbaka till hemsidan</a>
+ </form></div></div>;
+}

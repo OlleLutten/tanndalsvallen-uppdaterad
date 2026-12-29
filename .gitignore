@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local SQLite data and credentials
+server-data/
+*.sqlite
+*.sqlite-*
+.env
+.env.*

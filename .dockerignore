@@ -11,7 +11,9 @@ coverage
 playwright-report
 test-results
 .DS_Store
-# .env is intentionally included: it contains the existing public Supabase URL
-# and anon/publishable key. Never put secrets in VITE_ variables.
+.env
 .env.*
 *.local
+server-data
+*.sqlite
+*.sqlite-*

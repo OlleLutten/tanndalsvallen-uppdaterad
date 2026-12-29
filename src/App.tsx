@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { SiteProvider } from "@/hooks/useSite";
 import { AuthProvider } from "@/hooks/useAuth";
 import Index from "./pages/Index.tsx";
 import PublicLayout from "./pages/PublicLayout";
@@ -18,6 +19,8 @@ import AdminDashboard from "./pages/AdminDashboard.tsx";
 import AdminBookings from "./pages/AdminBookings.tsx";
 import AdminCabins from "./pages/AdminCabins.tsx";
 import AdminContent from "./pages/AdminContent.tsx";
+import AdminActivities from "./pages/AdminActivities";
+import AdminSettings from "./pages/AdminSettings";
 import NotFound from "./pages/NotFound.tsx";
 import LegacyPage from "./pages/LegacyPage";
 
@@ -25,7 +28,7 @@ const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <AuthProvider>
+    <SiteProvider><AuthProvider>
       <TooltipProvider>
         <Toaster />
         <Sonner />
@@ -55,13 +58,15 @@ const App = () => (
               <Route path="bookings" element={<AdminBookings />} />
               <Route path="cabins" element={<AdminCabins />} />
               <Route path="content" element={<AdminContent />} />
+              <Route path="activities" element={<AdminActivities />} />
+              <Route path="settings" element={<AdminSettings />} />
             </Route>
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
       </TooltipProvider>
-    </AuthProvider>
+    </AuthProvider></SiteProvider>
   </QueryClientProvider>
 );
 

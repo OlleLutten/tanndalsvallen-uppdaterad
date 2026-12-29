@@ -1,280 +1,33 @@
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { useToast } from "@/hooks/use-toast";
-import { Plus, Trash2, GripVertical, ImagePlus, X } from "lucide-react";
-import type { Database } from "@/integrations/supabase/types";
-
-type CabinRow = Database["public"]["Tables"]["cabins"]["Row"];
-
-interface CabinForm {
-  id?: string;
-  slug: string;
-  name: string;
-  description: string;
-  long_description: string;
-  beds: number;
-  amenities: string[];
-  details: { label: string; value: string }[];
-  extras: string[];
-  images: string[];
-  display_order: number;
+import {useEffect,useState} from "react";
+import {api,upload} from "@/lib/api";
+import {useRefreshSite} from "@/hooks/useSite";
+import {Button} from "@/components/ui/button";
+import {Field,MediaField,Panel,PriceEditor} from "@/components/AdminFields";
+import type {ManagedCabin,Site} from "@/data/models";
+import {useToast} from "@/hooks/use-toast";
+import {EyeOff,Plus} from "lucide-react";
+const blank:ManagedCabin={slug:"",name:"",description:"",longDescription:"",beds:4,bedLabel:"4 bäddar",kind:"stuga",images:[],image:"",plan:"",amenities:[],details:[],extras:[],onlineBooking:false,prices:[],hidden:false};
+export default function AdminCabins(){
+ const [items,setItems]=useState<ManagedCabin[]>([]),[editing,setEditing]=useState<ManagedCabin|null>(null),[original,setOriginal]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[loading,setLoading]=useState(true);
+ const {toast}=useToast(),refresh=useRefreshSite();
+ const load=()=>api<Site>("/admin/site").then(s=>setItems(s.cabins)).catch(e=>setError(e.message)).finally(()=>setLoading(false));
+ useEffect(()=>{load();},[]);
+ const change=<K extends keyof ManagedCabin>(k:K,v:ManagedCabin[K])=>setEditing(c=>c?{...c,[k]:v}:c);
+ const save=async()=>{if(!editing)return;setBusy(true);setError("");try{await api(original?"/admin/cabins/"+original:"/admin/cabins",original?"PUT":"POST",editing);setEditing(null);toast({title:"Boendet sparat"});await load();await refresh();}catch(e){setError((e as Error).message);}finally{setBusy(false);}};
+ if(loading)return <p>Laddar boenden…</p>;
+ return <div className="max-w-4xl space-y-5"><div className="flex flex-wrap justify-between gap-3 items-center"><h1 className="font-heading text-3xl font-semibold">{editing?original?"Redigera boende":"Nytt boende":"Boenden och priser"}</h1>{editing?<Button variant="outline" onClick={()=>setEditing(null)}>Tillbaka</Button>:<Button onClick={()=>{setOriginal("");setEditing({...blank});}}><Plus className="mr-2 h-4 w-4"/>Nytt boende</Button>}</div>
+ {error&&<p role="alert" className="text-destructive text-sm">{error}</p>}
+ {!editing?<div className="space-y-3">{items.map(c=><Panel key={c.slug}><div className="flex items-center gap-4"><img src={c.image} alt="" className="w-20 h-16 object-cover rounded-lg"/><div className="flex-1"><h2 className="font-semibold">{c.name} {c.hidden&&<EyeOff className="inline h-4 w-4"/>}</h2><p className="text-sm text-muted-foreground">{c.prices?.length||0} prisrader · {c.onlineBooking?"Bokningsformulär":"Telefonbokning"}</p></div><Button variant="outline" onClick={()=>{setOriginal(c.slug);setEditing(structuredClone(c));setError("");}}>Redigera</Button></div></Panel>)}</div>:
+ <form className="space-y-5" onSubmit={e=>{e.preventDefault();save();}}>
+ <Panel><div className="grid sm:grid-cols-2 gap-3"><Field label="Namn" required value={editing.name} onChange={v=>change("name",v)}/><Field label="Webbadress (slug)" required disabled={!!original} value={editing.slug} onChange={v=>change("slug",v)}/><Field label="Antal bäddar" type="number" value={String(editing.beds)} onChange={v=>change("beds",Number(v))}/><Field label="Bäddbeskrivning" value={editing.bedLabel} onChange={v=>change("bedLabel",v)}/></div>
+ <label className="block text-sm">Boendetyp<select className="block border rounded-md bg-background p-2 w-full" value={editing.kind} onChange={e=>change("kind",e.target.value as ManagedCabin["kind"])}><option value="stuga">Stuga</option><option value="lägenhet">Lägenhet</option></select></label>
+ <Field label="Kort beskrivning" area value={editing.description} onChange={v=>change("description",v)}/><Field label="Lång beskrivning" area value={editing.longDescription} onChange={v=>change("longDescription",v)}/>
+ <Field label="Utrustning (en per rad)" area value={editing.amenities.join("\n")} onChange={v=>change("amenities",v.split("\n"))}/><Field label="Bra att veta (en per rad)" area value={editing.extras.join("\n")} onChange={v=>change("extras",v.split("\n"))}/>
+ <h2 className="font-semibold">Detaljer</h2>{editing.details.map((d,i)=><div className="flex gap-2 items-end" key={i}><Field label="Etikett" value={d.label} onChange={label=>change("details",editing.details.map((x,j)=>i===j?{...x,label}:x))}/><Field label="Värde" value={d.value} onChange={value=>change("details",editing.details.map((x,j)=>i===j?{...x,value}:x))}/><Button type="button" variant="outline" onClick={()=>change("details",editing.details.filter((_,j)=>i!==j))}>Ta bort</Button></div>)}<Button type="button" variant="outline" onClick={()=>change("details",[...editing.details,{label:"",value:""}])}>+ Detalj</Button></Panel>
+ <Panel><h2 className="font-heading text-xl font-semibold">Priser</h2><p className="text-sm text-muted-foreground">Lägg in egna säsonger, veckopriser eller priser per dygn. De visas direkt på boendesidan.</p><PriceEditor prices={editing.prices||[]} onChange={v=>change("prices",v)}/></Panel>
+ <Panel><h2 className="font-heading text-xl font-semibold">Bilder och planritning</h2><p className="text-sm text-muted-foreground">Första bilden blir omslagsbild. Flytta bilder med pilarna.</p><div className="flex flex-wrap gap-3">{editing.images.map((img,i)=><div key={i} className="space-y-2"><img className="w-36 h-24 object-cover rounded-lg" src={img} alt={"Bild "+(i+1)}/><div className="flex gap-1"><Button type="button" size="sm" variant="outline" disabled={!i} onClick={()=>{const a=[...editing.images];[a[i-1],a[i]]=[a[i],a[i-1]];change("images",a);}}>←</Button><Button type="button" size="sm" variant="outline" disabled={i===editing.images.length-1} onClick={()=>{const a=[...editing.images];[a[i+1],a[i]]=[a[i],a[i+1]];change("images",a);}}>→</Button><Button type="button" size="sm" variant="outline" onClick={()=>change("images",editing.images.filter((_,j)=>j!==i))}>Ta bort</Button></div></div>)}</div>
+ <MediaField label="Lägg till bild" value="" onChange={v=>{if(v)setEditing(c=>c?{...c,images:[...c.images,v]}:c);}}/><MediaField label="Planritning" pdf value={editing.plan} onChange={v=>change("plan",v)}/></Panel>
+ <Panel><h2 className="font-heading text-xl font-semibold">Publicering och bokning</h2><label className="flex items-center gap-2"><input type="checkbox" checked={!editing.hidden} onChange={e=>change("hidden",!e.target.checked)}/>Visa på hemsidan</label><label className="flex items-center gap-2"><input type="checkbox" checked={editing.onlineBooking} onChange={e=>change("onlineBooking",e.target.checked)}/>Visa kalender och bokningsförfrågan</label><p className="text-sm text-muted-foreground">Lillhamra/Hamrastugan och Storstugan/Skoterstugan är kopplade i bokningssystemet. Rödfjället behandlas som ett enda bokningsobjekt; aktivera inte separat lägenhetsbokning utan enhetsindelning. Lägg in befintliga bokningar innan onlinebokning aktiveras.</p></Panel>
+ <Button type="submit" disabled={busy}>{busy?"Sparar…":"Spara och publicera"}</Button></form>}
+ </div>;
 }
-
-const emptyCabin: CabinForm = {
-  slug: "",
-  name: "",
-  description: "",
-  long_description: "",
-  beds: 2,
-  amenities: [],
-  details: [],
-  extras: [],
-  images: [],
-  display_order: 0,
-};
-
-const rowToCabinForm = (row: CabinRow): CabinForm => ({
-  id: row.id,
-  slug: row.slug,
-  name: row.name,
-  description: row.description,
-  long_description: row.long_description,
-  beds: row.beds,
-  amenities: (row.amenities as string[]) || [],
-  details: (row.details as { label: string; value: string }[]) || [],
-  extras: (row.extras as string[]) || [],
-  images: (row.images as string[]) || [],
-  display_order: row.display_order,
-});
-
-const AdminCabins = () => {
-  const [cabins, setCabins] = useState<CabinForm[]>([]);
-  const [editing, setEditing] = useState<CabinForm | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [uploading, setUploading] = useState(false);
-  const { toast } = useToast();
-
-  const fetchCabins = async () => {
-    const { data } = await supabase.from("cabins").select("*").order("display_order");
-    if (data) setCabins(data.map(rowToCabinForm));
-    setLoading(false);
-  };
-
-  useEffect(() => { fetchCabins(); }, []);
-
-  const handleSave = async () => {
-    if (!editing) return;
-    const payload = {
-      slug: editing.slug,
-      name: editing.name,
-      description: editing.description,
-      long_description: editing.long_description,
-      beds: editing.beds,
-      amenities: editing.amenities as unknown as Database["public"]["Tables"]["cabins"]["Insert"]["amenities"],
-      details: editing.details as unknown as Database["public"]["Tables"]["cabins"]["Insert"]["details"],
-      extras: editing.extras as unknown as Database["public"]["Tables"]["cabins"]["Insert"]["extras"],
-      images: editing.images as unknown as Database["public"]["Tables"]["cabins"]["Insert"]["images"],
-      display_order: editing.display_order,
-    };
-
-    if (editing.id) {
-      const { error } = await supabase.from("cabins").update(payload).eq("id", editing.id);
-      if (error) { toast({ title: "Fel", description: error.message, variant: "destructive" }); return; }
-    } else {
-      const { error } = await supabase.from("cabins").insert(payload);
-      if (error) { toast({ title: "Fel", description: error.message, variant: "destructive" }); return; }
-    }
-    toast({ title: "Sparat!" });
-    setEditing(null);
-    fetchCabins();
-  };
-
-  const handleDelete = async (id: string) => {
-    if (!confirm("Ta bort stugan?")) return;
-    await supabase.from("cabins").delete().eq("id", id);
-    fetchCabins();
-  };
-
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files || !editing) return;
-    setUploading(true);
-    const newImages = [...editing.images];
-    for (const file of Array.from(e.target.files)) {
-      const ext = file.name.split(".").pop();
-      const path = `${editing.slug || "new"}/${Date.now()}.${ext}`;
-      const { error } = await supabase.storage.from("cabin-images").upload(path, file);
-      if (!error) {
-        const { data } = supabase.storage.from("cabin-images").getPublicUrl(path);
-        newImages.push(data.publicUrl);
-      }
-    }
-    setEditing({ ...editing, images: newImages });
-    setUploading(false);
-  };
-
-  const removeImage = (index: number) => {
-    if (!editing) return;
-    setEditing({ ...editing, images: editing.images.filter((_, i) => i !== index) });
-  };
-
-  if (loading) return <p className="text-muted-foreground">Laddar stugor...</p>;
-
-  if (editing) {
-    return (
-      <div>
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="font-heading text-2xl font-bold text-foreground">
-            {editing.id ? "Redigera stuga" : "Ny stuga"}
-          </h1>
-          <Button variant="outline" onClick={() => setEditing(null)}>Avbryt</Button>
-        </div>
-        <div className="bg-card rounded-xl p-6 shadow-sm border border-border space-y-5 max-w-2xl">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium">Namn</label>
-              <Input value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium">Slug (URL)</label>
-              <Input value={editing.slug} onChange={(e) => setEditing({ ...editing, slug: e.target.value })} />
-            </div>
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium">Kort beskrivning</label>
-            <Textarea value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} rows={2} />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium">Lång beskrivning</label>
-            <Textarea value={editing.long_description} onChange={(e) => setEditing({ ...editing, long_description: e.target.value })} rows={4} />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium">Antal bäddar</label>
-              <Input type="number" value={editing.beds} onChange={(e) => setEditing({ ...editing, beds: parseInt(e.target.value) || 0 })} />
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium">Sorteringsordning</label>
-              <Input type="number" value={editing.display_order} onChange={(e) => setEditing({ ...editing, display_order: parseInt(e.target.value) || 0 })} />
-            </div>
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium">Utrustning (kommaseparerad)</label>
-            <Input
-              value={editing.amenities.join(", ")}
-              onChange={(e) => setEditing({ ...editing, amenities: e.target.value.split(",").map((s) => s.trim()).filter(Boolean) })}
-              placeholder="WC/dusch, Bastu, TV"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium">Extras (en per rad)</label>
-            <Textarea
-              value={editing.extras.join("\n")}
-              onChange={(e) => setEditing({ ...editing, extras: e.target.value.split("\n").filter(Boolean) })}
-              rows={3}
-              placeholder="Fritt tillgång till grillhus..."
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium">Detaljer</label>
-            {editing.details.map((d, i) => (
-              <div key={i} className="flex gap-2 items-center">
-                <Input
-                  value={d.label}
-                  onChange={(e) => {
-                    const details = [...editing.details];
-                    details[i] = { ...details[i], label: e.target.value };
-                    setEditing({ ...editing, details });
-                  }}
-                  placeholder="Etikett"
-                  className="w-1/3"
-                />
-                <Input
-                  value={d.value}
-                  onChange={(e) => {
-                    const details = [...editing.details];
-                    details[i] = { ...details[i], value: e.target.value };
-                    setEditing({ ...editing, details });
-                  }}
-                  placeholder="Värde"
-                />
-                <Button variant="ghost" size="icon" onClick={() => {
-                  setEditing({ ...editing, details: editing.details.filter((_, j) => j !== i) });
-                }}>
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
-            ))}
-            <Button variant="outline" size="sm" onClick={() => setEditing({ ...editing, details: [...editing.details, { label: "", value: "" }] })}>
-              <Plus className="h-4 w-4 mr-1" /> Lägg till detalj
-            </Button>
-          </div>
-
-          {/* Images */}
-          <div className="space-y-3">
-            <label className="text-sm font-medium">Bilder</label>
-            <div className="flex flex-wrap gap-3">
-              {editing.images.map((img, i) => (
-                <div key={i} className="relative w-24 h-24 rounded-lg overflow-hidden group">
-                  <img src={img} alt="" className="w-full h-full object-cover" />
-                  <button
-                    onClick={() => removeImage(i)}
-                    className="absolute top-1 right-1 bg-destructive text-destructive-foreground rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </div>
-              ))}
-              <label className="w-24 h-24 rounded-lg border-2 border-dashed border-border flex items-center justify-center cursor-pointer hover:border-accent transition-colors">
-                <input type="file" accept="image/*" multiple className="hidden" onChange={handleImageUpload} />
-                <ImagePlus className="h-6 w-6 text-muted-foreground" />
-              </label>
-            </div>
-            {uploading && <p className="text-sm text-muted-foreground">Laddar upp...</p>}
-          </div>
-
-          <Button onClick={handleSave} className="w-full">Spara stuga</Button>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="font-heading text-2xl font-bold text-foreground">Stugor</h1>
-        <Button onClick={() => setEditing({ ...emptyCabin })}>
-          <Plus className="h-4 w-4 mr-2" /> Ny stuga
-        </Button>
-      </div>
-      {cabins.length === 0 ? (
-        <p className="text-muted-foreground">Inga stugor i databasen. Lägg till en!</p>
-      ) : (
-        <div className="space-y-3">
-          {cabins.map((cabin) => (
-            <div key={cabin.id} className="bg-card rounded-xl p-5 shadow-sm border border-border flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <GripVertical className="h-4 w-4 text-muted-foreground" />
-                {cabin.images.length > 0 && (
-                  <img src={cabin.images[0]} alt="" className="w-16 h-12 object-cover rounded-lg" />
-                )}
-                <div>
-                  <h3 className="font-semibold text-foreground">{cabin.name}</h3>
-                  <p className="text-sm text-muted-foreground">{cabin.beds} bäddar · /{cabin.slug}</p>
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm" onClick={() => setEditing(cabin)}>Redigera</Button>
-                <Button variant="destructive" size="sm" onClick={() => handleDelete(cabin.id!)}>Ta bort</Button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
-
-export default AdminCabins;

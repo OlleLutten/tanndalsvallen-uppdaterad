@@ -1,0 +1,718 @@
+{
+  "cabins": [
+    {
+      "slug": "algen",
+      "name": "Älgen – 6 bäddar",
+      "kind": "stuga",
+      "beds": 6,
+      "bedLabel": "6 bäddar",
+      "description": "Timmerstuga med tre sovrum, bastu och altan i söderläge.",
+      "longDescription": "Älgen är en timmerstuga på 60 m². Här finns tre sovrum med sammanlagt sex bäddar, en altan i söderläge och bastu. Efter en dag ute på fjället kan hela sällskapet koppla av tillsammans.",
+      "amenities": [
+        "Bastu",
+        "Altan i söderläge",
+        "WC och dusch",
+        "Kyl och frys",
+        "Spis",
+        "Mikrovågsugn",
+        "Kaffe- och vattenkokare",
+        "Radio och TV"
+      ],
+      "details": [
+        {
+          "label": "Yta",
+          "value": "60 m²"
+        },
+        {
+          "label": "Sovrum",
+          "value": "3"
+        },
+        {
+          "label": "Husdjur",
+          "value": "Välkomna"
+        },
+        {
+          "label": "Rökning",
+          "value": "Rökfritt inomhus"
+        }
+      ],
+      "onlineBooking": false,
+      "image": "/originalbilder/algen-1.jpg",
+      "images": [
+        "/originalbilder/algen-1.jpg",
+        "/originalbilder/algen-2.jpg",
+        "/originalbilder/algen-3.jpg",
+        "/originalbilder/algen-4.jpg"
+      ],
+      "plan": "/planritningar/algen.pdf",
+      "extras": [
+        "Grillhus, sparkar, barnsängar, barnstolar och kombivagnar kan lånas i mån av tillgång.",
+        "Under sommaren finns båt, kanot och flytvästar att låna i mån av tillgång."
+      ],
+      "prices": [],
+      "hidden": false
+    },
+    {
+      "slug": "timmerstugan",
+      "name": "Timmerstugan – 5 bäddar",
+      "kind": "stuga",
+      "beds": 5,
+      "bedLabel": "5 bäddar",
+      "description": "Klassisk timmerstuga, öppen spis och inga våningssängar. Cirka 200 m till skidbacken.",
+      "longDescription": "Timmerstugan har 60 m² med timmerväggar, takåsar och trägolv. Ett sovrum har dubbelsäng, det andra två enkelsängar; den femte bädden finns i vardagsrummet. Här finns både öppen spis, vedspis och elspis samt fjällutsikt.",
+      "amenities": [
+        "Öppen spis",
+        "Vedspis",
+        "WC och dusch",
+        "Kyl och frys",
+        "Spis",
+        "Mikrovågsugn",
+        "Kaffe- och vattenkokare",
+        "Radio och TV"
+      ],
+      "details": [
+        {
+          "label": "Yta",
+          "value": "60 m²"
+        },
+        {
+          "label": "Sovrum",
+          "value": "2 + säng i vardagsrum"
+        },
+        {
+          "label": "Skidbacke",
+          "value": "Cirka 200 m"
+        },
+        {
+          "label": "Husdjur",
+          "value": "Välkomna"
+        },
+        {
+          "label": "Rökning",
+          "value": "Rökfritt inomhus"
+        }
+      ],
+      "onlineBooking": false,
+      "image": "/originalbilder/timmerstugan-1.jpg",
+      "images": [
+        "/originalbilder/timmerstugan-1.jpg",
+        "/originalbilder/timmerstugan-2.jpg",
+        "/originalbilder/timmerstugan-3.jpg",
+        "/originalbilder/timmerstugan-4.jpg"
+      ],
+      "plan": "/planritningar/timmerstugan.pdf",
+      "extras": [
+        "Inga våningssängar.",
+        "Grillhus, sparkar, barnsängar, barnstolar och kombivagnar kan lånas i mån av tillgång.",
+        "Under sommaren finns båt, kanot och flytvästar att låna i mån av tillgång."
+      ],
+      "prices": [],
+      "hidden": false
+    },
+    {
+      "slug": "lillhamra",
+      "name": "Lillhamra – 4 bäddar",
+      "kind": "stuga",
+      "beds": 4,
+      "bedLabel": "4 bäddar",
+      "description": "Centralt i stugbyn, med två sovrum och kombinerat kök och allrum.",
+      "longDescription": "Lillhamra utgör en halva av Hamrastugan och rymmer fyra personer i två sovrum. Kök och allrum delar utrymme. Det är nära till byns grillhus och lekplats, ett bra alternativ för den lilla familjen.",
+      "amenities": [
+        "WC och dusch",
+        "Kyl och frys",
+        "Spis",
+        "Mikrovågsugn",
+        "Kaffe- och vattenkokare",
+        "Radio och TV"
+      ],
+      "details": [
+        {
+          "label": "Sovrum",
+          "value": "2"
+        },
+        {
+          "label": "Boende",
+          "value": "En del av Hamrastugan"
+        },
+        {
+          "label": "Husdjur",
+          "value": "Välkomna"
+        },
+        {
+          "label": "Rökning",
+          "value": "Rökfritt inomhus"
+        }
+      ],
+      "onlineBooking": false,
+      "image": "/originalbilder/lillhamra-1.jpg",
+      "images": [
+        "/originalbilder/lillhamra-1.jpg",
+        "/originalbilder/lillhamra-2.jpg",
+        "/originalbilder/lillhamra-3.jpg",
+        "/originalbilder/lillhamra-4.jpg"
+      ],
+      "plan": "/planritningar/lillhamra.pdf",
+      "extras": [
+        "Hela stugan, Hamrastugan, kan hyras för åtta personer.",
+        "Grillhus, sparkar, barnsängar, barnstolar och kombivagnar kan lånas i mån av tillgång.",
+        "Under sommaren finns båt, kanot och flytvästar att låna i mån av tillgång."
+      ],
+      "prices": [],
+      "hidden": false
+    },
+    {
+      "slug": "storstugan",
+      "name": "Storstugan – 4+1 bäddar",
+      "kind": "stuga",
+      "beds": 5,
+      "bedLabel": "4 + 1 bäddar",
+      "description": "Två sovrum, bastu och ett läge alldeles vid Tänndalsliften.",
+      "longDescription": "Storstugan är nedre våningen i Skoterstugan. Den har två sovrum med plats för fyra personer och en extra bädd, ett allrum, kök, bastu och dusch. Läget är nära liften.",
+      "amenities": [
+        "Bastu",
+        "Ugn",
+        "WC och dusch",
+        "Kyl och frys",
+        "Spis",
+        "Mikrovågsugn",
+        "Kaffe- och vattenkokare",
+        "Radio och TV"
+      ],
+      "details": [
+        {
+          "label": "Sovrum",
+          "value": "2"
+        },
+        {
+          "label": "Boende",
+          "value": "En våning av Skoterstugan"
+        },
+        {
+          "label": "Husdjur",
+          "value": "Välkomna"
+        },
+        {
+          "label": "Rökning",
+          "value": "Rökfritt inomhus"
+        }
+      ],
+      "onlineBooking": false,
+      "image": "/originalbilder/storstugan-1.jpg",
+      "images": [
+        "/originalbilder/storstugan-1.jpg",
+        "/originalbilder/storstugan-2.jpg",
+        "/originalbilder/storstugan-3.jpg"
+      ],
+      "plan": "/planritningar/storstugan.pdf",
+      "extras": [
+        "Grillhus, sparkar, barnsängar, barnstolar och kombivagnar kan lånas i mån av tillgång.",
+        "Under sommaren finns båt, kanot och flytvästar att låna i mån av tillgång."
+      ],
+      "prices": [],
+      "hidden": false
+    },
+    {
+      "slug": "rodfjallet",
+      "name": "Rödfjället – lägenheter",
+      "kind": "lägenhet",
+      "beds": 12,
+      "bedLabel": "4–6 bäddar / lägenhet",
+      "description": "Sex lägenheter med fjällutsikt; flera kan kombineras för större sällskap.",
+      "longDescription": "Rödfjället är ett radhus med sex lägenheter. Varje lägenhet har fyra till sex bäddar, eget kök och badrum. Lägenheter med gemensam ytterentré kan kombineras för åtta eller tolv bäddar. Hela huset uppges rymma upp till 31 gäster.",
+      "amenities": [
+        "Wi-Fi",
+        "Torkrum",
+        "WC och dusch",
+        "Kyl och frys",
+        "Spis",
+        "Mikrovågsugn",
+        "Kaffe- och vattenkokare",
+        "Radio och TV"
+      ],
+      "details": [
+        {
+          "label": "Lägenheter",
+          "value": "6 (nr 7–12)"
+        },
+        {
+          "label": "Kombinerat boende",
+          "value": "8–12 bäddar"
+        },
+        {
+          "label": "Grupper",
+          "value": "Upp till 31 gäster"
+        },
+        {
+          "label": "Husdjur",
+          "value": "Välkomna"
+        },
+        {
+          "label": "Rökning",
+          "value": "Rökfritt inomhus"
+        }
+      ],
+      "onlineBooking": false,
+      "image": "/originalbilder/rodfjallet-1.jpg",
+      "images": [
+        "/originalbilder/rodfjallet-1.jpg",
+        "/originalbilder/rodfjallet-2.jpg",
+        "/originalbilder/rodfjallet-3.jpg",
+        "/originalbilder/rodfjallet-4.jpg"
+      ],
+      "plan": "/planritningar/rodfjallet.pdf",
+      "extras": [
+        "Nr 7: 3+1 bäddar · nr 8: 2+3+1 · nr 9: 2+2 · nr 10: 3+2+1 · nr 11: 3+3 · nr 12: 3+1.",
+        "Vid gruppresor eller önskemål om en viss lägenhet, ring Gunilla.",
+        "Grillhus, sparkar, barnsängar, barnstolar och kombivagnar kan lånas i mån av tillgång.",
+        "Under sommaren finns båt, kanot och flytvästar att låna i mån av tillgång."
+      ],
+      "prices": [],
+      "hidden": false
+    },
+    {
+      "slug": "berget",
+      "name": "Berget – 6 bäddar",
+      "kind": "stuga",
+      "beds": 6,
+      "bedLabel": "6 bäddar",
+      "description": "Tre sovrum, bastu och braskamin mellan skidbacken och liften.",
+      "longDescription": "Berget ligger mellan skidbacken och liften. Här finns sex bäddar fördelade på tre sovrum. Två toaletter, dusch och bastu samt diskmaskin och tvättmaskin gör det bekvämt även under en längre vistelse.",
+      "amenities": [
+        "Bastu",
+        "Braskamin",
+        "Diskmaskin",
+        "Tvättmaskin",
+        "2 WC",
+        "WC och dusch",
+        "Kyl och frys",
+        "Spis",
+        "Mikrovågsugn",
+        "Kaffe- och vattenkokare",
+        "Radio och TV"
+      ],
+      "details": [
+        {
+          "label": "Sovrum",
+          "value": "3"
+        },
+        {
+          "label": "Läge",
+          "value": "Vid skidbacken och liften"
+        },
+        {
+          "label": "Husdjur",
+          "value": "Välkomna"
+        },
+        {
+          "label": "Rökning",
+          "value": "Rökfritt inomhus"
+        }
+      ],
+      "onlineBooking": false,
+      "image": "/originalbilder/berget-1.jpg",
+      "images": [
+        "/originalbilder/berget-1.jpg",
+        "/originalbilder/berget-2.jpg",
+        "/originalbilder/berget-3.jpg",
+        "/originalbilder/berget-4.jpg"
+      ],
+      "plan": "/planritningar/berget.pdf",
+      "extras": [
+        "Grillhus, sparkar, barnsängar, barnstolar och kombivagnar kan lånas i mån av tillgång.",
+        "Under sommaren finns båt, kanot och flytvästar att låna i mån av tillgång."
+      ],
+      "prices": [],
+      "hidden": false
+    },
+    {
+      "slug": "hamrastugan",
+      "name": "Hamrastugan – 8 bäddar",
+      "kind": "stuga",
+      "beds": 8,
+      "bedLabel": "8 bäddar",
+      "description": "Två lägenheter med sammanlagt fyra sovrum, granne med lekplatsen och grillhuset.",
+      "longDescription": "Hamrastugan är boendet för två familjer eller ett större sällskap. Hela huset rymmer åtta bäddar i fyra sovrum, fördelade på två fyrbäddslägenheter med kök och allrum. En enskild halva heter Lillhamra.",
+      "amenities": [
+        "Två lägenheter",
+        "WC och dusch",
+        "Kyl och frys",
+        "Spis",
+        "Mikrovågsugn",
+        "Kaffe- och vattenkokare",
+        "Radio och TV"
+      ],
+      "details": [
+        {
+          "label": "Sovrum",
+          "value": "4"
+        },
+        {
+          "label": "Boende",
+          "value": "2 × 4 bäddar"
+        },
+        {
+          "label": "Husdjur",
+          "value": "Välkomna"
+        },
+        {
+          "label": "Rökning",
+          "value": "Rökfritt inomhus"
+        }
+      ],
+      "onlineBooking": false,
+      "image": "/originalbilder/hamrastugan-1.jpg",
+      "images": [
+        "/originalbilder/hamrastugan-1.jpg",
+        "/originalbilder/hamrastugan-2.jpg",
+        "/originalbilder/hamrastugan-3.jpg",
+        "/originalbilder/hamrastugan-4.jpg"
+      ],
+      "plan": "/planritningar/hamrastugan.pdf",
+      "extras": [
+        "Lillhamra och Hamrastugan är samma byggnad; tillgängligheten måste samordnas.",
+        "Grillhus, sparkar, barnsängar, barnstolar och kombivagnar kan lånas i mån av tillgång.",
+        "Under sommaren finns båt, kanot och flytvästar att låna i mån av tillgång."
+      ],
+      "prices": [],
+      "hidden": false
+    },
+    {
+      "slug": "skoterstugan",
+      "name": "Skoterstugan – 8+2 bäddar",
+      "kind": "stuga",
+      "beds": 10,
+      "bedLabel": "8 + 2 bäddar",
+      "description": "Två våningar med separata ingångar, bastu och två allrum alldeles vid liften.",
+      "longDescription": "Skoterstugan har åtta ordinarie och två extra bäddar fördelade på fyra sovrum. Huset består av två våningar med eget allrum och separat ingång. Nedre våningen hyrs även ut som Storstugan.",
+      "amenities": [
+        "Bastu",
+        "Två allrum",
+        "Ugn",
+        "WC och dusch",
+        "Kyl och frys",
+        "Spis",
+        "Mikrovågsugn",
+        "Kaffe- och vattenkokare",
+        "Radio och TV"
+      ],
+      "details": [
+        {
+          "label": "Sovrum",
+          "value": "4"
+        },
+        {
+          "label": "Våningar",
+          "value": "2 med separata ingångar"
+        },
+        {
+          "label": "Husdjur",
+          "value": "Välkomna"
+        },
+        {
+          "label": "Rökning",
+          "value": "Rökfritt inomhus"
+        }
+      ],
+      "onlineBooking": false,
+      "image": "/originalbilder/skoterstugan-1.jpg",
+      "images": [
+        "/originalbilder/skoterstugan-1.jpg",
+        "/originalbilder/skoterstugan-2.jpg",
+        "/originalbilder/skoterstugan-3.jpg",
+        "/originalbilder/skoterstugan-4.jpg"
+      ],
+      "plan": "/planritningar/skoterstugan.pdf",
+      "extras": [
+        "Skoterstugan och Storstugan överlappar; kontakta Gunilla för tillgänglighet.",
+        "Grillhus, sparkar, barnsängar, barnstolar och kombivagnar kan lånas i mån av tillgång.",
+        "Under sommaren finns båt, kanot och flytvästar att låna i mån av tillgång."
+      ],
+      "prices": [],
+      "hidden": false
+    },
+    {
+      "slug": "utsikten",
+      "name": "Utsikten – 8 bäddar",
+      "kind": "stuga",
+      "beds": 8,
+      "bedLabel": "8 bäddar",
+      "description": "Uppe i sluttningen med fjällutsikt, fyra sovrum, bastu och öppen spis.",
+      "longDescription": "Utsikten ligger en bit upp i slalombacken, med fina vyer mot fjällen. Stugan har fyra sovrum och åtta bäddar. Här finns bastu, öppen spis och ett kök med diskmaskin.",
+      "amenities": [
+        "Bastu",
+        "Öppen spis",
+        "Diskmaskin",
+        "WC och dusch",
+        "Kyl och frys",
+        "Spis",
+        "Mikrovågsugn",
+        "Kaffe- och vattenkokare",
+        "Radio och TV"
+      ],
+      "details": [
+        {
+          "label": "Sovrum",
+          "value": "4"
+        },
+        {
+          "label": "Läge",
+          "value": "En bit upp i skidbacken"
+        },
+        {
+          "label": "Husdjur",
+          "value": "Välkomna"
+        },
+        {
+          "label": "Rökning",
+          "value": "Rökfritt inomhus"
+        }
+      ],
+      "onlineBooking": false,
+      "image": "/originalbilder/utsikten-1.jpg",
+      "images": [
+        "/originalbilder/utsikten-1.jpg",
+        "/originalbilder/utsikten-2.jpg",
+        "/originalbilder/utsikten-3.jpg",
+        "/originalbilder/utsikten-4.jpg"
+      ],
+      "plan": "/planritningar/utsikten.pdf",
+      "extras": [
+        "Grillhus, sparkar, barnsängar, barnstolar och kombivagnar kan lånas i mån av tillgång.",
+        "Under sommaren finns båt, kanot och flytvästar att låna i mån av tillgång."
+      ],
+      "prices": [],
+      "hidden": false
+    }
+  ],
+  "activities": [
+    {
+      "slug": "utforsakning",
+      "title": "Utförsåkning",
+      "season": "Vinter",
+      "image": "/originalbilder/skidakning.jpg",
+      "imageAlt": "Illustrationsbild av utförsåkning i fjällen",
+      "intro": "Åk skidor i Tänndalsliftens backar alldeles vid stugbyn, eller upptäck resten av Funäsfjällen.",
+      "sections": [
+        {
+          "heading": "Tänndalsliften",
+          "text": "Den äldre stugbyinformationen beskriver två nedfarter, med en längsta nedfart på cirka 725 meter och 114 meters fallhöjd. Här finns möjligheter för såväl yngre skidåkare som mer erfarna. Se aktuell information om liftar och vilka nedfarter som är öppna."
+        },
+        {
+          "heading": "Utforska hela skidområdet",
+          "text": "Med områdets gemensamma Fjällpass Alpint kan du upptäcka skidanläggningar runt Funäsfjällen. Kontrollera liftkort och aktuella priser hos liftoperatören."
+        },
+        {
+          "heading": "Skiduthyrning & skidskola",
+          "text": "Skiduthyrning finns i Tänndalen. För skidskola, utrustning och bokning rekommenderar vi att du kontrollerar utbud inför resan."
+        }
+      ],
+      "resources": [
+        {
+          "label": "Tänndalsvallen – liftinformation",
+          "href": "https://funasfjallen.se/skidanlaggningar/tanndalsvallen/"
+        },
+        {
+          "label": "Fjällpass Alpint",
+          "href": "https://www.tanndalen.com/skidaakning/liftkort"
+        },
+        {
+          "label": "Öppna liftar och backar",
+          "href": "https://funasfjallen.se/funasfjallen-idag/"
+        }
+      ]
+    },
+    {
+      "slug": "langdskidakning",
+      "title": "Längdskidåkning",
+      "season": "Vinter",
+      "image": "/originalbilder/vinter-1.jpg",
+      "imageAlt": "Nordic Ski-spåren nedanför Tänndalsvallen med Hamrafjället i bakgrunden",
+      "intro": "Kliv ut från stugan och anslut till Funäsfjällens längdspår för klassisk stil och skate.",
+      "sections": [
+        {
+          "heading": "Spår från stugbyn",
+          "text": "Funäsfjällens längdsystem omfattar omkring 30 mil preparerade spår. Du kan välja mellan skyddade spår i skog och längre turer över kalfjället när väder och snöläge tillåter."
+        },
+        {
+          "heading": "Utflyktsmål",
+          "text": "Andersborg, Malmbäckstugan och Ösjöstugan är uppskattade turmål i området. För längre fjällturer finns leder i riktning mot bland annat Helags och Rogen. Planera längd och svårighetsgrad utifrån erfarenhet, väder och aktuell spårstatus."
+        },
+        {
+          "heading": "Spårkort",
+          "text": "Kontrollera aktuellt spårkort, leder och preparering hos Funäsfjällen innan du åker."
+        }
+      ],
+      "resources": [
+        {
+          "label": "Fjällpass Längd",
+          "href": "https://funasfjallen.se/fjallpass-langd/"
+        },
+        {
+          "label": "Spår och leder",
+          "href": "https://funasfjallen.se/appen-spar-leder-funasfjallen/"
+        }
+      ]
+    },
+    {
+      "slug": "snoskoter",
+      "title": "Snöskoter",
+      "season": "Vinter",
+      "image": "/originalbilder/vinter-2.jpg",
+      "imageAlt": "Utsikt från Skenörens topp",
+      "intro": "Stugbyn ligger i direkt anslutning till skoterleder. Parkering för snöskoter finns vid boendet enligt stugbyns tidigare information.",
+      "sections": [
+        {
+          "heading": "Upptäck fjällen",
+          "text": "Funäsfjällen och Storsjö/Ljungdalen har ett sammanhängande nätverk med cirka 610 kilometer leder. Kontrollera aktuellt ledbevis, tillgängliga leder, regler och eventuella avstängningar före din utflykt."
+        },
+        {
+          "heading": "Turer och uthyrning",
+          "text": "Skoteruthyrare och guider finns i området. Den tidigare stugbyinformationen anger också möjlighet att förbeställa kortare turer med skoter och kälke för familjen. Ring Gunilla för att kontrollera om detta erbjuds under din vistelse."
+        },
+        {
+          "heading": "Planera turen",
+          "text": "Anpassa turen efter väder och erfarenhet, håll dig till tillåtna leder och ta reda på aktuella regler och väderförhållanden."
+        }
+      ],
+      "resources": [
+        {
+          "label": "Skoterleder och ledbevis",
+          "href": "https://funasfjallen.se/upplevelser/skoterleder/"
+        },
+        {
+          "label": "Aktuell ledstatus",
+          "href": "https://funasfjallen.se/funasfjallen-idag/"
+        }
+      ]
+    },
+    {
+      "slug": "sommar",
+      "title": "Sommar & höst",
+      "season": "Sommar & höst",
+      "image": "/originalbilder/sommar-2.jpg",
+      "imageAlt": "Hamrafjället från fjällparkeringen i Tänndalen",
+      "intro": "Lugna fjällsjöar, vandringsleder och färgsprakande höstfjäll – Tänndalsvallen är ett boende även när snön smält.",
+      "sections": [
+        {
+          "heading": "Vandra och njut av naturen",
+          "text": "Från stugbyn når du leder både genom fjällbjörkskogen och upp på kalfjället. På Hamrafjällets sydsida finns ett naturreservat med rik växtlighet, bland annat orkidéer. Under sensommaren och hösten finns möjlighet att plocka bär och svamp."
+        },
+        {
+          "heading": "Fjällupplevelser",
+          "text": "I området finns möjligheter till cykling, ridning, klättring, guidade naturupplevelser och golf. Håll utkik efter ren och älg och visa hänsyn till djurlivet."
+        },
+        {
+          "heading": "Båt och kultur",
+          "text": "Fråga oss om lånemöjligheter för båt, kanot, flytväst och cykel. Fjällmuseet i Funäsdalen och den historiska staden Røros i Norge är också fina utflyktsmål."
+        }
+      ],
+      "resources": [
+        {
+          "label": "Vandrings- och cykelleder",
+          "href": "https://funasfjallen.se/appen-spar-leder-funasfjallen/"
+        },
+        {
+          "label": "Upptäck Funäsfjällen",
+          "href": "https://funasfjallen.se/"
+        }
+      ]
+    },
+    {
+      "slug": "fiske",
+      "title": "Fiske i fjällen",
+      "season": "Sommar & höst",
+      "image": "/originalbilder/fiske-1.jpg",
+      "imageAlt": "Tännån med fjäll i bakgrunden",
+      "intro": "Från Tännån till de stilla fjällsjöarna väntar många fiskevatten med bland annat öring, röding och harr.",
+      "sections": [
+        {
+          "heading": "Fiskevatten nära stugorna",
+          "text": "Tännån och Tänndalssjön är fiskevatten som lyfts fram i stugbyns gamla bildgalleri. Området erbjuder möjligheter för olika typer av fiske och erfarenhetsnivåer."
+        },
+        {
+          "heading": "Båt och kanot",
+          "text": "Under sommartid kan gäster fråga om möjlighet att låna båt, kanot och flytväst. Kontrollera först vilka fiskeregler som gäller för vattnet du vill besöka."
+        },
+        {
+          "heading": "Fiskekort",
+          "text": "Köp rätt fiskekort och kontrollera aktuella regler, tillåtna metoder, fredningstider och om båtfiske är tillåtet där du planerar att fiska."
+        }
+      ],
+      "resources": [
+        {
+          "label": "Fiskepass och fiskeregler",
+          "href": "https://boka.funasfjallen.se/sv/funasfjallen-fiskepass"
+        }
+      ]
+    },
+    {
+      "slug": "familj",
+      "title": "Lekplats & grillhus",
+      "season": "Året runt",
+      "image": "/originalbilder/grillhus-1.jpg",
+      "imageAlt": "Utomhuslekplats och grillhus i stugbyn",
+      "intro": "Nära naturen finns utrymme för lek, gemenskap och en stund vid elden.",
+      "sections": [
+        {
+          "heading": "Grillhuset – störröset",
+          "text": "Stugbyns gemensamma grillhus har en eldstad i mitten. Här kan gäster samlas efter en dag i backen eller under en sommarkväll. Lånas i mån av tillgång. Följ stugvärdens instruktioner för eldning."
+        },
+        {
+          "heading": "För de små",
+          "text": "På anläggningen finns en lekplats och enligt den tidigare stugbyinformationen möjlighet att låna bland annat barnsängar, barnstolar och kombivagnar. Fråga oss vad som finns tillgängligt."
+        },
+        {
+          "heading": "Utflykter tillsammans",
+          "text": "Oavsett årstid finns kortare turer i närheten och möjlighet att anpassa vistelsen efter hela familjen."
+        }
+      ]
+    },
+    {
+      "slug": "liftstugan",
+      "title": "Liftstugan & servering",
+      "season": "Vinter",
+      "image": "/originalbilder/liftstugan-1.jpg",
+      "imageAlt": "Äldre foto av Liftstugan vintertid",
+      "intro": "Vid Tänndalsliften finns möjligheter till en paus under skiddagen.",
+      "sections": [
+        {
+          "heading": "En paus vid backen",
+          "text": "Liftstugan finns fotograferad på den tidigare webbplatsen som servering. Eftersom sidan saknar öppettider och meny hänvisar vi till aktuell information från skidanläggningen. Kontrollera vad som är öppet inför besöket."
+        }
+      ],
+      "resources": [
+        {
+          "label": "Aktuell information om Tänndalsvallen",
+          "href": "https://funasfjallen.se/skidanlaggningar/tanndalsvallen/"
+        },
+        {
+          "label": "Funäsfjällen idag",
+          "href": "https://funasfjallen.se/funasfjallen-idag/"
+        }
+      ]
+    }
+  ],
+  "contact": {
+    "name": "Gunilla Eriksson",
+    "phone": "070-544 40 45",
+    "tel": "tel:+46705444045",
+    "address": "Tänndalsvallen 618, 840 98 Tänndalen",
+    "map": "https://www.google.com/maps/search/?api=1&query=T%C3%A4nndalsvallen+618%2C+T%C3%A4nndalen"
+  },
+  "usefulLinks": {
+    "status": "https://funasfjallen.se/funasfjallen-idag/",
+    "trails": "https://funasfjallen.se/appen-spar-leder-funasfjallen/",
+    "ski": "https://funasfjallen.se/skidanlaggningar/tanndalsvallen/",
+    "skiPass": "https://www.tanndalen.com/skidaakning/liftkort",
+    "crossCountry": "https://funasfjallen.se/fjallpass-langd/",
+    "snowmobile": "https://funasfjallen.se/upplevelser/skoterleder/",
+    "fishing": "https://boka.funasfjallen.se/sv/funasfjallen-fiskepass",
+    "travel": "https://funasfjallen.se/resa-hit/",
+    "traffic": "https://www.trafikverket.se/resa-och-trafik/trafikinformation/",
+    "weather": "https://www.smhi.se/vader/prognoser-och-varningar/varningar-och-meddelanden"
+  },
+  "texts": {},
+  "photos": {},
+  "heroImage": "/originalbilder/startsida.jpg",
+  "otherPrices": []
+}

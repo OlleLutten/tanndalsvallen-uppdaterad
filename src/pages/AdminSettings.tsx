@@ -1,0 +1,9 @@
+import {useState} from "react";
+import {useAuth} from "@/hooks/useAuth";
+import {api} from "@/lib/api";
+import {Button} from "@/components/ui/button";
+import {Panel,Field} from "@/components/AdminFields";
+export default function AdminSettings(){
+ const auth=useAuth(),[email,setEmail]=useState(auth.user?.email||""),[currentPassword,setCurrent]=useState(""),[password,setPassword]=useState(""),[message,setMessage]=useState(""),[busy,setBusy]=useState(false);
+ return <div className="max-w-2xl space-y-5"><h1 className="font-heading text-3xl font-semibold">Inställningar</h1><Panel><h2 className="font-heading text-xl font-semibold">Administratörskonto</h2><form className="space-y-3" onSubmit={async e=>{e.preventDefault();setBusy(true);try{await api("/admin/account","PUT",{email,currentPassword,password});setCurrent("");setPassword("");setMessage("Kontot uppdaterat. Andra sessioner har loggats ut.");}catch(e){setMessage((e as Error).message);}finally{setBusy(false);}}}><Field label="E-post" required type="email" value={email} onChange={setEmail}/><Field label="Nuvarande lösenord" required type="password" value={currentPassword} onChange={setCurrent}/><Field label="Nytt lösenord (minst 12 tecken)" required type="password" value={password} onChange={setPassword}/><Button type="submit" disabled={busy||password.length<12}>Uppdatera konto</Button>{message&&<p role="status" className="text-sm">{message}</p>}</form></Panel><Panel><h2 className="font-heading text-xl font-semibold">Säkerhetskopia</h2><p className="text-sm text-muted-foreground">Spara en komplett kopia av databasen med texter, bokningar, uppladdade filer och administratörskontot. Filen innehåller personuppgifter – förvara den privat och gärna krypterad. Återställning eller serverflytt görs med Docker-stacken stoppad.</p><a href="/api/admin/backup" className="inline-flex bg-primary text-primary-foreground rounded-md px-4 py-2 text-sm font-medium">Hämta databasfil</a></Panel></div>;
+}

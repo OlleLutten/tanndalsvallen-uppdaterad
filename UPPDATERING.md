@@ -1,5 +1,7 @@
 # Uppdaterad webbplats – Tänndalsvallens Stugby
 
+> Historik från den ursprungliga innehållsleveransen. Administrationen använder numera den lokala SQLite-backenden; se [PORTAINER.md](PORTAINER.md) för aktuella instruktioner. Tidigare anmärkningar om Supabase, statiska publika texter, bun-låsfil och testsiffror gäller den äldre versionen.
+
 Den här versionen bygger vidare på det ZIP-projekt som skickades in. React, Vite, Tailwind, den gemensamma publika layouten och Supabase-administrationen finns kvar.
 
 ## Nytt innehåll

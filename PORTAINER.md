@@ -1,76 +1,47 @@
-# Driftsätt Tänndalsvallen via Portainer
+# Driftsätt Tänndalsvallen (lokal SQLite)
 
-Webbplatsen är en React/Vite-app. Docker bygger statiska filer med Node.js och levererar dem med Nginx. Nginx hanterar även direkta besök på React Router-adresser som /stugor, /stuga/algen och /admin/login.
+Webbplatsen har två containrar: `web` (Nginx/React) och `api` (Node.js 24 + SQLite). Endast webbporten exponeras. API, admin, bokningar, innehåll och uppladdade filer sparas i Docker-volymen `tanndalsvallen_data` (Docker lägger normalt stacknamnet före volymnamnet).
 
-## 1. Starta en Git-stack (Docker Standalone)
+## 1. Uppdatera eller installera
 
-1. Öppna Portainer på din server och välj den lokala Docker-miljön.
-2. Välj **Stacks → Add stack**.
-3. Name: `tanndalsvallen`.
-4. Build method: **Repository** (Git repository).
-5. Repository URL: `https://github.com/OlleLutten/tanndalsvallen-uppdaterad.git`.
-6. Repository reference: `refs/heads/main`.
-7. Compose path: `compose.yaml`.
-8. Authentication: av (repot är publikt vid tillfället då den här guiden skrevs).
-9. Lämna miljövariabler tomma om du använder den befintliga Supabase-konfigurationen i repot.
-10. Klicka på Deploy the stack. Första bygget laddar ner basimages och npm-beroenden och kan ta några minuter.
+Om Git-stacken redan finns: välj Stacks → din stack → Pull and redeploy. Ändra inte stacknamnet och radera inte datavolymen. Låt registry-pull vara av; båda images byggs lokalt enligt compose-filen. Supabase-miljövariabler behövs inte längre.
 
-Öppna `http://<serverns-IP>:30880`. På TrueNAS-servern på 192.168.0.140 blir det `http://192.168.0.140:30880`.
+Om stacken är ny: Stacks → Add stack → Repository (Git). Repository URL: `https://github.com/OlleLutten/tanndalsvallen-uppdaterad.git`, reference `refs/heads/main`, Compose path `compose.yaml`. Standardport 30880 (ändra med WEB_PORT vid behov). Docker Standalone, inte Swarm, eftersom SQLite använder en lokal volym och compose bygger images.
 
-Om porten är upptagen, lägg till miljövariabeln `WEB_PORT` i Portainer med en ledig port och driftsätt igen. Containerporten är alltid 80.
+Öppna `http://192.168.0.140:30880` (eller din egen serveradress).
 
-## 2. Uppdatera
+## 2. Skapa första administratören
 
-När nya commits har pushats till main, öppna stacken i Portainer och välj **Pull and redeploy**. Compose är konfigurerat med `pull_policy: build` så att image byggs från den nya koden (kräver modern Docker Compose). Låt re-pull av registry-images vara av; webbplatsens image byggs lokalt. Vid behov kan Git-baserad automatisk uppdatering aktiveras i Portainer.
+1. Öppna `/admin`. Vid tom databas visas "Skapa administratör".
+2. Portainer → Containers → containern som heter ungefär `tanndalsvallen-api-1` → Logs.
+3. Kopiera engångskoden efter "Första installationen". Den genereras på servern och är giltig endast fram till att kontot skapats eller API-containern startats om. Dela den inte.
+4. Ange koden, egen e-postadress och ett starkt, unikt lösenord på sidan. Ingen extern e-posttjänst används; adressen är ditt lokala användarnamn.
+5. Logga in. Ändra kontots lösenord under Inställningar.
 
-## 3. Supabase och databas
+Om lösenordet glömts: säkerhetskopiera först volymen. Öppna API-containerns Console i Portainer, kör `node server/reset-admin.mjs --confirm` och starta sedan om API-containern. Ny engångskod visas i loggen. Bokningar, bilder och webbplatsinnehåll behålls.
 
-Stacken kör webbgränssnittet och Nginx, inte Supabase-servern. Den befintliga URL:en och publika anon-nyckeln hämtas från projektets .env vid byggtillfället. Inga nya databaser eller användare skapas. För att byta backend kan du ange `VITE_SUPABASE_URL` och `VITE_SUPABASE_PUBLISHABLE_KEY` som byggvariabler via Portainer och bygga om. Ange endast anon- eller publishable-nyckeln; Vite-värden ingår i webbläsarkoden. Använd aldrig service_role, sb_secret eller databaslösenord. Kontrollera RLS och autentisering innan extern publicering.
+## 3. Innehåll och bokningar
 
-När webbplatsens riktiga HTTPS-domän är vald bör den godkännas i Supabase Auth URL-konfigurationen om autentiseringsflöden använder omdirigeringar. Verifiera admininloggning och kalender innan lansering. Inga riktiga bokningsförfrågningar behövs för att kontrollera startsidan.
+- Alla nio ursprungliga boenden och sju aktiviteter förfylls från källkoden första gången. Ingen gammal Supabase-databas eller bokningshistorik kan automatiskt överföras utan exportåtkomst.
+- Administratören kan skapa boenden och dölja gamla, ändra beskrivningar, utrustning, bäddar, galleri, planritning, priser för säsonger och tillägg. Webbplatsens texter redigeras per avsnitt; aktivitetstexter separat.
+- Bokningar startar tomma och onlinekalendrar är avstängda från början. Lägg in befintliga bokningar och blockeringar innan du aktiverar kalendrar per boende. En förfrågan är inte en bekräftad bokning. Bekräfta och återkoppla manuellt; ingen e-post-/betalningsintegration finns ännu.
+- Lillhamra/Hamrastugan och Storstugan/Skoterstugan blockerar varandra. Rödfjället behandlas som ett enda bokningsobjekt, inte sex separata lägenheter. Håll dess kalender avstängd om ni vill ta samtidiga lägenhetsbokningar. Man kan fortfarande skriva upp förfrågningar, men endast en överlappande bekräftad bokning tillåts. 
+- Publicera endast bekräftade aktuella priser och villkor. Ägarens kontaktuppgifter, integritetstext och bokningsvillkor behöver verifieras innan extern publicering.
 
-### Admininloggning
+## 4. Säkerhetskopiering och flytt
 
-Besök `/admin` (du omdirigeras till `/admin/login` om du inte är inloggad). Det finns inget förinställt lösenord i repot. Inloggningen kräver en Supabase Auth-användare med rollen `admin`.
+Klicka på Inställningar → Hämta databasfil. SQLite:s online-backup skapar en konsistent kopia av alla bokningar, kontot, innehåll och uppladdningar. Filen innehåller personuppgifter och lösenordshash: förvara den endast privat (helst krypterad) och ta regelbundna externa säkerhetskopior. Lägg den aldrig i Git.
 
-1. Öppna Supabase-projektet som stacken faktiskt använder. Standardprojektet är `rksgpfnerkatispuralc`. Du behöver ägar-/administratörsåtkomst i Supabase.
-2. Gå till Authentication → Users och skapa ett konto med en e-postadress du kontrollerar och ett starkt, unikt lösenord, eller använd ett befintligt konto. Bekräfta e-postadressen.
-3. Kopiera användarens UUID från Users och kör följande i projektets SQL Editor, med det faktiska UUID:t i stället för platshållaren. Det förutsätter att projektets Supabase-migrationer finns installerade.
+För en framtida VPS med Docker och Compose: deploya samma Git-repo. Ta en sista säkerhetskopia och stäng ned gamla webbplatsen under flytten så att inga nya bokningar går förlorade. Stoppa den nya stackens API innan du ersätter databasfilen. Lokalisera volymen via Portainer eller `docker volume ls`. Återställ från en **verifierad säkerhetskopia** till `/data/tanndalsvallen.sqlite` i volymen, med ägare UID/GID 1000 och rättighet 600. Bevara först en kopia av eventuell befintlig databas och ta bort gamla WAL/SHM-sidofiler endast när API är stoppad och ersättningen är bekräftad. Starta sedan stacken. Säkerhetskopian innehåller det gamla adminkontot; återställ det på nya servern vid behov.
 
-```sql
-insert into public.user_roles (user_id, role)
-values ('ERSÄTT_MED_ANVÄNDARENS_UUID', 'admin')
-on conflict (user_id, role) do nothing;
-```
+Volymen är för en enda API-instans. Kör inte flera instanser på olika servrar mot samma SQLite-fil. Använd inte nätverksdelade filsystem för live-databasen.
 
-4. Logga in med e-post och lösenord. Logga ut och in igen om rollen tilldelades medan du redan var inloggad.
+## 5. Publik domän och HTTPS
 
-Behåll RLS och rollkontrollerna. Lägg aldrig lösenord eller en service_role-nyckel i GitHub, Portainer-byggvariabler eller Vite-koden. Admin kan hantera Supabase-tabellerna men ändringar av stugbeskrivningar och webbtexter syns inte automatiskt i den statiska publika katalogen i denna version.
+En VPS med Docker/Compose fungerar lika bra som TrueNAS. Domänens DNS pekas på webbserverns IP. Använd befintlig reverse proxy (t.ex. Nginx Proxy Manager) till port 30880 med HTTPS-certifikat. Bevara externt Host-värde och HTTPS-schemavärde i reverseproxyn, och sätt Portainer-miljövariabeln `COOKIE_SECURE=true` när publik HTTPS används. Då fungerar administratörens sessionscookie endast via HTTPS. Exponera aldrig Portainer, API-port 3000 eller databasen direkt mot internet. Använd endast en betrodd proxy – Nginx skickar proxy-IP till API för begränsning av inloggningar/förfrågningar.
 
-### Felsök 403 på bilder och planritningar
+## 6. Tester och felsökning
 
-Dockerbygget sätter kataloger i den publika dokumentroten till 755 och filer till 644, så att Nginx arbetande processer kan läsa dem. Efter en Git-ombyggnad bör följande ge HTTP 200:
+`npm run test:api` startar tillfälligt en helt isolerad databas och testar konto, åtkomstkontroll, innehåll, konfliktkontroll, bilduppladdning, backup, omstart och lösenordsbyte. `npm test` testar frontend, `npm run build` bygger webbplatsen.
 
-- `/originalbilder/algen-1.jpg`
-- `/planritningar/algen.pdf`
-
-Båda testas också av stackens healthcheck. Om de fortfarande ger fel, kontrollera Nginx-loggarna i Portainer (t.ex. Permission denied eller File not found). Dockerbygget ändrar endast filerna under `/usr/share/nginx/html` i containern.
-
-## 4. Domän senare
-
-Börja på LAN. För en publik domän kan en befintlig reverse proxy (exempelvis Nginx Proxy Manager) vidarebefordra till serverns IP och port 30880, med giltigt HTTPS-certifikat. Exponera inte Portainer eller administrativa nätverksgränssnitt mot internet. Kontrollera också [UPPDATERING.md](UPPDATERING.md) inför lansering.
-
-## 5. Alternativ: Docker Compose i terminal
-
-Fungerar på Docker Standalone om Portainers Git-byggstöd inte fungerar. Kör inte detta parallellt med en stack som använder samma port.
-
-```bash
-git clone https://github.com/OlleLutten/tanndalsvallen-uppdaterad.git
-cd tanndalsvallen-uppdaterad
-docker compose up -d --build
-# Uppdatera senare:
-git pull --ff-only
-docker compose up -d --build
-```
-
-På Portainer som hanterar en **fjärransluten Docker-miljö** kan vissa versioner ha problem med build-direktiv. Se [Portainers dokumentation om byggproblem](https://docs.portainer.io/faqs/known-issues/docker-compose-files-including-build-steps-fail). I så fall kan en färdig image byggas på annan dator/CI och deployas från ett registry, eller byggas direkt på Docker-värden. Git-stackmetoden ovan är avsedd för den lokala Docker Standalone-miljön.
+Docker healthcheck kontrollerar både API och originalbilder/PDF. Testa `/api/healthz`, `/originalbilder/algen-1.jpg` och `/planritningar/algen.pdf`. Om något inte svarar, öppna loggen för berörd container i Portainer. Inga färdiga bilder, uppladdningar eller bokningar lagras i Git-repot vid normal drift.

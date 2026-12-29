@@ -1,16 +1,21 @@
+import { useText } from "@/hooks/useSite";
 import { motion } from "framer-motion";
 import { Bed, PawPrint, Snowflake, Utensils, Baby, Ship } from "lucide-react";
 
-const features = [
-  { icon: Bed, text: "Stugor och lägenheter från 4 bäddar" },
-  { icon: PawPrint, text: "Husdjur välkomna" },
-  { icon: Snowflake, text: "Direkt anslutning till skidspår, skidbacke och skoterleder" },
-  { icon: Utensils, text: "Modernt inredda stugor, vissa med bastu, öppen spis och tvättmaskin" },
-  { icon: Baby, text: "Barnsängar, barnstolar och kombivagnar i mån av tillgång" },
-  { icon: Ship, text: "Båt, kanot och flytvästar i mån av tillgång" },
-];
+
 
 const AccommodationInfo = () => {
+ const t=useText("Boende");
+
+const features = [
+  { icon: Bed, text: t("Stugor och lägenheter från 4 bäddar") },
+  { icon: PawPrint, text: t("Husdjur välkomna") },
+  { icon: Snowflake, text: t("Direkt anslutning till skidspår, skidbacke och skoterleder") },
+  { icon: Utensils, text: t("Modernt inredda stugor, vissa med bastu, öppen spis och tvättmaskin") },
+  { icon: Baby, text: t("Barnsängar, barnstolar och kombivagnar i mån av tillgång") },
+  { icon: Ship, text: t("Båt, kanot och flytvästar i mån av tillgång") },
+];
+
   return (
     <section className="py-16 bg-secondary">
       <div className="container mx-auto px-6 max-w-4xl">
@@ -20,20 +25,14 @@ const AccommodationInfo = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
           className="font-heading text-3xl md:text-4xl font-bold text-foreground text-center mb-4"
-        >
-          Boende med vacker fjällutsikt
-        </motion.h2>
+        >{t("Boende med vacker fjällutsikt")}</motion.h2>
         <motion.p
           initial={{ opacity: 0, y: 15 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.1 }}
           className="text-muted-foreground text-center max-w-2xl mx-auto mb-12 font-body"
-        >
-          På Tänndalsvallen erbjuder vi ett samlat naturskönt boende med närhet till både
-          längdskidspår, skidbacke, fiske och skoterleder. Våra lägenheter har dusch, WC,
-          torkmöjligheter, radio, TV samt altan med utemöbler under tak.
-        </motion.p>
+        >{t("På Tänndalsvallen erbjuder vi ett samlat naturskönt boende med närhet till både längdskidspår, skidbacke, fiske och skoterleder. Våra lägenheter har dusch, WC, torkmöjligheter, radio, TV samt altan med utemöbler under tak.")}</motion.p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {features.map((feature, i) => (
@@ -59,9 +58,7 @@ const AccommodationInfo = () => {
           className="mt-10 text-center"
         >
           <p className="text-sm text-muted-foreground font-body">
-            <strong>Tränings- & gruppresor:</strong> Vår anläggning erbjuder er som förening eller klubb
-            bra möjligheter till boende och träning under alla årstider. Kommer ni med buss kan den stå på vår parkering.
-          </p>
+            <strong>{t("Tränings- & gruppresor:")}</strong>{t(" Vår anläggning erbjuder er som förening eller klubb bra möjligheter till boende och träning under alla årstider. Kommer ni med buss kan den stå på vår parkering.")}</p>
         </motion.div>
       </div>
     </section>
