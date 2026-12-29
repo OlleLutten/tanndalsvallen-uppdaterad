@@ -2,6 +2,10 @@
 
 Se [UPPDATERING.md](UPPDATERING.md) för de nya sidorna, källor, testinstruktioner och vad som behöver kontrolleras innan publicering.
 
+## Kör via Docker och Portainer
+
+Se [PORTAINER.md](PORTAINER.md) för Git-stack, port, Supabase och uppdateringar. Starta lokalt med `docker compose up -d --build` och öppna `http://localhost:30880`.
+
 # Welcome to your Lovable project
 
 ## Project info
